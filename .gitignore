@@ -46,3 +46,22 @@ app.*.map.json
 
 # Widget Preview related
 .widget_preview/
+
+# ===== Rahasia proyek Tontonin (JANGAN di-commit) =====
+# Keystore dan konfigurasi signing APK release
+*.jks
+*.keystore
+key.properties
+**/android/key.properties
+
+# API key / environment (TMDB_API_KEY dikirim lewat --dart-define)
+.env
+.env.*
+*.env
+dart_defines.json
+dart_define.json
+env.json
+secrets.json
+
+# Catatan penggunaan AI (hanya untuk bahan laporan, tidak di-commit)
+AI_USAGE.md
