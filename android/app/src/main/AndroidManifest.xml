@@ -1,6 +1,9 @@
 <manifest xmlns:android="http://schemas.android.com/apk/res/android">
+    <!-- Izin akses internet untuk memanggil TMDB API dan Firebase Auth. -->
+    <uses-permission android:name="android.permission.INTERNET"/>
+
     <application
-        android:label="tontonin_2011"
+        android:label="Tontonin 2011"
         android:name="${applicationName}"
         android:icon="@mipmap/ic_launcher">
         <activity
