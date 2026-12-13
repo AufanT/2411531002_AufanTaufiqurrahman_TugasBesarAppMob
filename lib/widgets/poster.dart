@@ -1,0 +1,48 @@
+import 'package:flutter/material.dart';
+
+import '../models/media.dart';
+
+/// Poster satu tontonan. Placeholder dipakai kalau poster tidak ada atau gagal
+/// dimuat.
+class Poster extends StatelessWidget {
+  final Media media;
+
+  const Poster({super.key, required this.media});
+
+  @override
+  Widget build(BuildContext context) {
+    final url = media.posterUrl;
+    if (url == null) return _placeholder(context);
+
+    return Image.network(
+      url,
+      fit: BoxFit.cover,
+      semanticLabel: media.title,
+      // progress bernilai null berarti gambar sudah selesai diunduh.
+      loadingBuilder: (context, child, progress) => progress == null
+          ? child
+          : const Center(child: CircularProgressIndicator()),
+      errorBuilder: (context, error, stackTrace) => _placeholder(context),
+    );
+  }
+
+  Widget _placeholder(BuildContext context) {
+    return Container(
+      color: Theme.of(context).colorScheme.surfaceContainerHighest,
+      padding: const EdgeInsets.all(8),
+      child: Column(
+        mainAxisAlignment: MainAxisAlignment.center,
+        children: [
+          const Icon(Icons.movie_outlined, size: 40),
+          const SizedBox(height: 8),
+          Text(
+            media.title,
+            textAlign: TextAlign.center,
+            maxLines: 3,
+            overflow: TextOverflow.ellipsis,
+          ),
+        ],
+      ),
+    );
+  }
+}
