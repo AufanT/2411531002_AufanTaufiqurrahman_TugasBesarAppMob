@@ -47,7 +47,9 @@ void main() {
     tester,
   ) async {
     await tester.pumpWidget(
-      MaterialApp(home: HomePage(service: FakeTmdbService())),
+      MaterialApp(
+        home: HomePage(service: FakeTmdbService(), auth: FakeAuthService()),
+      ),
     );
     expect(find.byType(CircularProgressIndicator), findsOneWidget);
 
@@ -68,7 +70,9 @@ void main() {
     await tester.pumpWidget(
       ChangeNotifierProvider(
         create: (_) => WatchlistProvider(FakeWatchlistDb()),
-        child: MaterialApp(home: HomePage(service: service)),
+        child: MaterialApp(
+          home: HomePage(service: service, auth: FakeAuthService()),
+        ),
       ),
     );
     await tester.pumpAndSettle();

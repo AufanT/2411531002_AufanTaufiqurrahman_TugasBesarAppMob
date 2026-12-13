@@ -2,10 +2,13 @@ import 'package:flutter/material.dart';
 import 'package:provider/provider.dart';
 
 import '../providers/settings_provider.dart';
+import '../services/auth_service.dart';
 
 /// Pengaturan tampilan, identitas pemilik, dan atribusi TMDB.
 class SettingsPage extends StatelessWidget {
-  const SettingsPage({super.key});
+  final AuthService auth;
+
+  const SettingsPage({super.key, required this.auth});
 
   @override
   Widget build(BuildContext context) {
@@ -70,6 +73,19 @@ class SettingsPage extends StatelessWidget {
               'This product uses the TMDB API but is not endorsed or '
               'certified by TMDB.',
             ),
+          ),
+          const Divider(),
+          ListTile(
+            leading: const Icon(Icons.logout),
+            title: const Text('Keluar'),
+            onTap: () async {
+              await auth.logout();
+              // Halaman ini menumpuk di atas route pertama, yang sekarang
+              // sudah berisi LoginPage.
+              if (context.mounted) {
+                Navigator.popUntil(context, (route) => route.isFirst);
+              }
+            },
           ),
         ],
       ),

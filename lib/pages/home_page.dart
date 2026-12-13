@@ -1,6 +1,7 @@
 import 'package:flutter/material.dart';
 
 import '../models/media.dart';
+import '../services/auth_service.dart';
 import '../services/tmdb_service.dart';
 import '../widgets/poster.dart';
 import 'detail_page.dart';
@@ -10,8 +11,9 @@ import 'watchlist_page.dart';
 /// Beranda: grid poster dengan tab Film, Series, dan Anime.
 class HomePage extends StatelessWidget {
   final TmdbService service;
+  final AuthService auth;
 
-  const HomePage({super.key, required this.service});
+  const HomePage({super.key, required this.service, required this.auth});
 
   @override
   Widget build(BuildContext context) {
@@ -43,7 +45,7 @@ class HomePage extends StatelessWidget {
               onPressed: () => Navigator.push(
                 context,
                 MaterialPageRoute<void>(
-                  builder: (context) => const SettingsPage(),
+                  builder: (context) => SettingsPage(auth: auth),
                 ),
               ),
             ),
