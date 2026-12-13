@@ -4,6 +4,7 @@ import '../models/media.dart';
 import '../services/tmdb_service.dart';
 import '../widgets/poster.dart';
 import 'detail_page.dart';
+import 'settings_page.dart';
 import 'watchlist_page.dart';
 
 /// Beranda: grid poster dengan tab Film, Series, dan Anime.
@@ -33,6 +34,16 @@ class HomePage extends StatelessWidget {
                 context,
                 MaterialPageRoute<void>(
                   builder: (context) => const WatchlistPage(),
+                ),
+              ),
+            ),
+            IconButton(
+              icon: const Icon(Icons.settings_outlined),
+              tooltip: 'Pengaturan',
+              onPressed: () => Navigator.push(
+                context,
+                MaterialPageRoute<void>(
+                  builder: (context) => const SettingsPage(),
                 ),
               ),
             ),
