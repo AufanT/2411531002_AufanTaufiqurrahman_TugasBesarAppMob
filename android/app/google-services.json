@@ -1,0 +1,29 @@
+{
+  "project_info": {
+    "project_number": "506373744883",
+    "project_id": "tontonin-2011",
+    "storage_bucket": "tontonin-2011.firebasestorage.app"
+  },
+  "client": [
+    {
+      "client_info": {
+        "mobilesdk_app_id": "1:506373744883:android:603a2d772511fdc8d02f86",
+        "android_client_info": {
+          "package_name": "dev.appmob.zicstor.tontonin_2011"
+        }
+      },
+      "oauth_client": [],
+      "api_key": [
+        {
+          "current_key": "AIzaSyBsUji6VZJg6lybqzcUyz3p214PW4RSy2E"
+        }
+      ],
+      "services": {
+        "appinvite_service": {
+          "other_platform_oauth_client": []
+        }
+      }
+    }
+  ],
+  "configuration_version": "1"
+}
