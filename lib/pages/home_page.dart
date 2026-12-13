@@ -4,6 +4,7 @@ import '../models/media.dart';
 import '../services/tmdb_service.dart';
 import '../widgets/poster.dart';
 import 'detail_page.dart';
+import 'watchlist_page.dart';
 
 /// Beranda: grid poster dengan tab Film, Series, dan Anime.
 class HomePage extends StatelessWidget {
@@ -24,6 +25,18 @@ class HomePage extends StatelessWidget {
               const Text('Tontonin'),
             ],
           ),
+          actions: [
+            IconButton(
+              icon: const Icon(Icons.bookmarks_outlined),
+              tooltip: 'Watchlist',
+              onPressed: () => Navigator.push(
+                context,
+                MaterialPageRoute<void>(
+                  builder: (context) => const WatchlistPage(),
+                ),
+              ),
+            ),
+          ],
           bottom: const TabBar(
             tabs: [
               Tab(text: 'Film'),
