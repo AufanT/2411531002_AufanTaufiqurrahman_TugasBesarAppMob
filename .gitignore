@@ -63,5 +63,3 @@ dart_define.json
 env.json
 secrets.json
 
-# Catatan penggunaan AI (hanya untuk bahan laporan, tidak di-commit)
-AI_USAGE.md
