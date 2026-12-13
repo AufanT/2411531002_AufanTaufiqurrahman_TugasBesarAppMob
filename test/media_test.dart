@@ -2,6 +2,20 @@ import 'package:flutter_test/flutter_test.dart';
 import 'package:tontonin_2011/models/media.dart';
 
 void main() {
+  test('toMap lalu fromJson menghasilkan data yang sama', () {
+    const media = Media(
+      id: 7,
+      type: 'tv',
+      title: 'Judul',
+      posterPath: '/p.jpg',
+      overview: 'Sinopsis',
+      voteAverage: 8.5,
+      releaseDate: '2020-01-01',
+    );
+    final hasil = Media.fromJson(media.toMap(), 'tv');
+    expect(hasil.toMap(), media.toMap());
+  });
+
   test('fromJson membaca bentuk film', () {
     final media = Media.fromJson({
       'id': 1,

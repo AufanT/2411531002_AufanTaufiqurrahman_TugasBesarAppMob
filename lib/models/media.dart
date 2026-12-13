@@ -33,6 +33,17 @@ class Media {
     );
   }
 
+  // Kunci sama dengan JSON TMDB, jadi baris database dibaca lagi dengan fromJson.
+  Map<String, Object?> toMap() => {
+    'type': type,
+    'id': id,
+    'title': title,
+    'poster_path': posterPath,
+    'overview': overview,
+    'vote_average': voteAverage,
+    'release_date': releaseDate,
+  };
+
   // Tag Hero: id film dan TV bisa sama, jadi digabung dengan type.
   String get heroTag => '$type-$id';
 
