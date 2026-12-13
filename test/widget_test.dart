@@ -1,10 +1,14 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
+import 'package:provider/provider.dart';
 import 'package:tontonin_2011/models/media.dart';
 import 'package:tontonin_2011/pages/detail_page.dart';
 import 'package:tontonin_2011/pages/home_page.dart';
+import 'package:tontonin_2011/providers/watchlist_provider.dart';
 import 'package:tontonin_2011/services/tmdb_service.dart';
 import 'package:tontonin_2011/widgets/poster.dart';
+
+import 'fakes.dart';
 
 // Service palsu: tanpa jaringan. Panggilan pertama gagal, berikutnya berhasil.
 class FakeTmdbService extends TmdbService {
@@ -60,7 +64,13 @@ void main() {
   testWidgets('tap poster membuka halaman detail', (tester) async {
     // panggilan = 1: lewati kegagalan pertama milik service palsu.
     final service = FakeTmdbService()..panggilan = 1;
-    await tester.pumpWidget(MaterialApp(home: HomePage(service: service)));
+    // Sama seperti main.dart: provider berada di atas MaterialApp.
+    await tester.pumpWidget(
+      ChangeNotifierProvider(
+        create: (_) => WatchlistProvider(FakeWatchlistDb()),
+        child: MaterialApp(home: HomePage(service: service)),
+      ),
+    );
     await tester.pumpAndSettle();
 
     await tester.tap(find.byType(Poster));

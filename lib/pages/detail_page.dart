@@ -1,6 +1,8 @@
 import 'package:flutter/material.dart';
+import 'package:provider/provider.dart';
 
 import '../models/media.dart';
+import '../providers/watchlist_provider.dart';
 import '../widgets/poster.dart';
 
 /// Detail satu tontonan. Data dikirim dari beranda lewat constructor.
@@ -12,6 +14,8 @@ class DetailPage extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final textTheme = Theme.of(context).textTheme;
+    // watch: halaman dibangun ulang saat isi watchlist berubah.
+    final saved = context.watch<WatchlistProvider>().isSaved(media);
 
     return Scaffold(
       appBar: AppBar(),
@@ -53,6 +57,15 @@ class DetailPage extends StatelessWidget {
               media.releaseDate.isEmpty
                   ? 'Tanggal rilis tidak diketahui'
                   : 'Rilis: ${media.releaseDate}',
+            ),
+            const SizedBox(height: 16),
+            FilledButton.icon(
+              // read: cukup memanggil aksi, tidak perlu mendengarkan perubahan.
+              onPressed: () => context.read<WatchlistProvider>().toggle(media),
+              icon: Icon(saved ? Icons.bookmark_remove : Icons.bookmark_add),
+              label: Text(
+                saved ? 'Hapus dari watchlist' : 'Simpan ke watchlist',
+              ),
             ),
             const SizedBox(height: 16),
             Text(
