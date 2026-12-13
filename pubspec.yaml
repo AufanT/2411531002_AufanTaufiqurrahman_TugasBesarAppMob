@@ -64,6 +64,7 @@ flutter:
   # Aset lokal: logo aplikasi (dipakai di halaman login/splash nanti).
   assets:
     - assets/images/logo.png
+    - assets/images/tmdb-logo.png
 
   # Font kustom: Poppins (lisensi SIL OFL, lihat assets/fonts/OFL.txt).
   fonts:

@@ -53,6 +53,17 @@ class SettingsPage extends StatelessWidget {
           ),
           const ListTile(title: Text('NIM'), subtitle: Text('2411532011')),
           const Divider(),
+          Padding(
+            padding: const EdgeInsets.fromLTRB(16, 16, 16, 0),
+            child: Align(
+              alignment: Alignment.centerLeft,
+              child: Image.asset(
+                'assets/images/tmdb-logo.png',
+                width: 160,
+                semanticLabel: 'Logo TMDB',
+              ),
+            ),
+          ),
           const ListTile(
             title: Text('Sumber data: TMDB'),
             subtitle: Text(
