@@ -3,6 +3,7 @@ import 'package:flutter/material.dart';
 import '../models/media.dart';
 import '../services/tmdb_service.dart';
 import '../widgets/poster.dart';
+import 'detail_page.dart';
 
 /// Beranda: grid poster dengan tab Film, Series, dan Anime.
 class HomePage extends StatelessWidget {
@@ -126,7 +127,23 @@ class _MediaGridState extends State<_MediaGrid> {
                     mainAxisSpacing: 8,
                   ),
                   itemCount: items.length,
-                  itemBuilder: (context, index) => Poster(media: items[index]),
+                  itemBuilder: (context, index) {
+                    final media = items[index];
+                    return GestureDetector(
+                      // opaque: area kosong saat poster dimuat juga bisa ditap.
+                      behavior: HitTestBehavior.opaque,
+                      onTap: () => Navigator.push(
+                        context,
+                        MaterialPageRoute<void>(
+                          builder: (context) => DetailPage(media: media),
+                        ),
+                      ),
+                      child: Hero(
+                        tag: media.heroTag,
+                        child: Poster(media: media),
+                      ),
+                    );
+                  },
                 ),
         );
       },

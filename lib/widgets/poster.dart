@@ -27,21 +27,25 @@ class Poster extends StatelessWidget {
   }
 
   Widget _placeholder(BuildContext context) {
-    return Container(
+    // Material (bukan Container): saat animasi Hero, teks tetap punya gaya dan
+    // tidak bergaris bawah kuning.
+    return Material(
       color: Theme.of(context).colorScheme.surfaceContainerHighest,
-      padding: const EdgeInsets.all(8),
-      child: Column(
-        mainAxisAlignment: MainAxisAlignment.center,
-        children: [
-          const Icon(Icons.movie_outlined, size: 40),
-          const SizedBox(height: 8),
-          Text(
-            media.title,
-            textAlign: TextAlign.center,
-            maxLines: 3,
-            overflow: TextOverflow.ellipsis,
-          ),
-        ],
+      child: Padding(
+        padding: const EdgeInsets.all(8),
+        child: Column(
+          mainAxisAlignment: MainAxisAlignment.center,
+          children: [
+            const Icon(Icons.movie_outlined, size: 40),
+            const SizedBox(height: 8),
+            Text(
+              media.title,
+              textAlign: TextAlign.center,
+              maxLines: 3,
+              overflow: TextOverflow.ellipsis,
+            ),
+          ],
+        ),
       ),
     );
   }

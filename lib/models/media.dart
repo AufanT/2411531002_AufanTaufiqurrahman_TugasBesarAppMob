@@ -33,6 +33,9 @@ class Media {
     );
   }
 
+  // Tag Hero: id film dan TV bisa sama, jadi digabung dengan type.
+  String get heroTag => '$type-$id';
+
   String? get posterUrl =>
       posterPath == null ? null : 'https://image.tmdb.org/t/p/w500$posterPath';
 }
