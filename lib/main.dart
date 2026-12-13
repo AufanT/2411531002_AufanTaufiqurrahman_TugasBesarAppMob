@@ -13,13 +13,13 @@ class MyApp extends StatelessWidget {
       title: 'Tontonin 2011',
       theme: ThemeData(
         fontFamily: 'Poppins',
-        colorScheme: .fromSeed(seedColor: Colors.indigo),
+        colorScheme: ColorScheme.fromSeed(seedColor: Colors.indigo),
       ),
-      // Sementara: diganti halaman login saat Firebase Auth dipasang.
+      // Sementara: nanti diganti halaman login.
       home: Scaffold(
         body: Center(
           child: Column(
-            mainAxisSize: .min,
+            mainAxisSize: MainAxisSize.min,
             children: [
               Image.asset('assets/images/logo.png', width: 120),
               const SizedBox(height: 16),
