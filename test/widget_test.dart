@@ -1,8 +1,10 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:tontonin_2011/models/media.dart';
+import 'package:tontonin_2011/pages/detail_page.dart';
 import 'package:tontonin_2011/pages/home_page.dart';
 import 'package:tontonin_2011/services/tmdb_service.dart';
+import 'package:tontonin_2011/widgets/poster.dart';
 
 // Service palsu: tanpa jaringan. Panggilan pertama gagal, berikutnya berhasil.
 class FakeTmdbService extends TmdbService {
@@ -53,5 +55,18 @@ void main() {
     await tester.pump();
     expect(find.text('Film Palsu'), findsOneWidget);
     expect(find.text('Coba lagi'), findsNothing);
+  });
+
+  testWidgets('tap poster membuka halaman detail', (tester) async {
+    // panggilan = 1: lewati kegagalan pertama milik service palsu.
+    final service = FakeTmdbService()..panggilan = 1;
+    await tester.pumpWidget(MaterialApp(home: HomePage(service: service)));
+    await tester.pumpAndSettle();
+
+    await tester.tap(find.byType(Poster));
+    await tester.pumpAndSettle();
+
+    expect(find.byType(DetailPage), findsOneWidget);
+    expect(find.text('Sinopsis belum tersedia.'), findsOneWidget);
   });
 }
