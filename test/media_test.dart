@@ -1,0 +1,40 @@
+import 'package:flutter_test/flutter_test.dart';
+import 'package:tontonin_2011/models/media.dart';
+
+void main() {
+  test('fromJson membaca bentuk film', () {
+    final media = Media.fromJson({
+      'id': 1,
+      'title': 'Film A',
+      'release_date': '2024-01-02',
+      'poster_path': '/a.jpg',
+      'overview': 'Sinopsis',
+      'vote_average': 7.5,
+    }, 'movie');
+
+    expect(media.id, 1);
+    expect(media.type, 'movie');
+    expect(media.title, 'Film A');
+    expect(media.releaseDate, '2024-01-02');
+    expect(media.overview, 'Sinopsis');
+    expect(media.voteAverage, 7.5);
+    expect(media.posterUrl, 'https://image.tmdb.org/t/p/w500/a.jpg');
+  });
+
+  test('fromJson membaca bentuk TV, poster null, rating int', () {
+    final media = Media.fromJson({
+      'id': 2,
+      'name': 'Series B',
+      'first_air_date': '2023-05-06',
+      'poster_path': null,
+      'vote_average': 8,
+    }, 'tv');
+
+    expect(media.type, 'tv');
+    expect(media.title, 'Series B');
+    expect(media.releaseDate, '2023-05-06');
+    expect(media.overview, '');
+    expect(media.voteAverage, 8.0);
+    expect(media.posterUrl, isNull);
+  });
+}

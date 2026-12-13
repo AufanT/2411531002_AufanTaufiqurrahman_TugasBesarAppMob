@@ -1,0 +1,38 @@
+/// Satu tontonan dari TMDB: film, series, atau anime.
+class Media {
+  final int id;
+  final String type; // 'movie' atau 'tv'
+  final String title;
+  final String? posterPath;
+  final String overview;
+  final double voteAverage;
+  final String releaseDate; // bisa kosong kalau TMDB tidak tahu tanggalnya
+
+  const Media({
+    required this.id,
+    required this.type,
+    required this.title,
+    required this.posterPath,
+    required this.overview,
+    required this.voteAverage,
+    required this.releaseDate,
+  });
+
+  // Film memakai title/release_date, TV memakai name/first_air_date.
+  factory Media.fromJson(Map<String, dynamic> json, String type) {
+    return Media(
+      id: json['id'] as int,
+      type: type,
+      title: (json['title'] ?? json['name'] ?? '') as String,
+      posterPath: json['poster_path'] as String?,
+      overview: (json['overview'] ?? '') as String,
+      // TMDB kadang mengirim int (misalnya 0), jadi dibaca sebagai num.
+      voteAverage: (json['vote_average'] as num?)?.toDouble() ?? 0,
+      releaseDate:
+          (json['release_date'] ?? json['first_air_date'] ?? '') as String,
+    );
+  }
+
+  String? get posterUrl =>
+      posterPath == null ? null : 'https://image.tmdb.org/t/p/w500$posterPath';
+}
