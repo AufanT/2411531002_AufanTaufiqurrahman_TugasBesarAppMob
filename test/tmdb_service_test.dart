@@ -50,6 +50,34 @@ void main() {
     expect(requests[2].queryParameters['with_original_language'], 'ja');
   });
 
+  test('search hanya mengambil movie dan tv, type dari media_type', () async {
+    final service = serviceDengan(
+      '{"results":[{"id":1,"media_type":"movie","title":"A"},'
+      '{"id":2,"media_type":"person","name":"B"},'
+      '{"id":3,"media_type":"tv","name":"C"}]}',
+    );
+
+    final ditemukan = await service.search('a');
+
+    expect(ditemukan.map((m) => '${m.type} ${m.title}'), ['movie A', 'tv C']);
+  });
+
+  test(
+    'search memanggil /search/multi dengan query tanpa konten dewasa',
+    () async {
+      final requests = <Uri>[];
+
+      await serviceDengan(hasil, requests: requests).search('one piece');
+
+      expect(requests.single.path, '/3/search/multi');
+      expect(requests.single.queryParameters, {
+        'api_key': 'key-palsu',
+        'query': 'one piece',
+        'include_adult': 'false',
+      });
+    },
+  );
+
   test('status 401 melempar pesan API key', () {
     expect(
       serviceDengan('', status: 401).getMovies(),

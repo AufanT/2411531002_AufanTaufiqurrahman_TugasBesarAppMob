@@ -35,9 +35,17 @@ class TmdbService {
     'with_original_language': 'ja',
   });
 
+  // /search/multi mencampur film, TV, dan orang, jadi type tidak bisa
+  // ditentukan dari awal (null).
+  Future<List<Media>> search(String kataKunci) => _get(
+    '/3/search/multi',
+    null,
+    {'query': kataKunci, 'include_adult': 'false'},
+  );
+
   Future<List<Media>> _get(
     String path,
-    String type,
+    String? type,
     Map<String, String> params,
   ) async {
     // Pesan error sengaja tidak memuat uri, karena uri berisi API key.
@@ -63,7 +71,18 @@ class TmdbService {
       final body = jsonDecode(response.body) as Map<String, dynamic>;
       final results = body['results'] as List<dynamic>;
       return results
-          .map((item) => Media.fromJson(item as Map<String, dynamic>, type))
+          .cast<Map<String, dynamic>>()
+          // type null (pencarian): selain movie dan tv dibuang.
+          .where(
+            (item) =>
+                type != null ||
+                item['media_type'] == 'movie' ||
+                item['media_type'] == 'tv',
+          )
+          .map(
+            (item) =>
+                Media.fromJson(item, type ?? item['media_type'] as String),
+          )
           .toList();
     } on TmdbException {
       rethrow;
