@@ -1,16 +1,123 @@
 import 'package:flutter/material.dart';
+import 'package:provider/provider.dart';
 
 import '../models/media.dart';
+import '../pages/detail_page.dart';
+import '../providers/watchlist_provider.dart';
 
-/// Poster satu tontonan. Placeholder dipakai kalau poster tidak ada atau gagal
-/// dimuat.
+/// Poster satu tontonan, dengan lencana bookmark kalau ada di watchlist.
+/// Tekan lama membuka menu. Placeholder dipakai kalau poster tidak ada atau
+/// gagal dimuat.
 class Poster extends StatelessWidget {
   final Media media;
 
-  const Poster({super.key, required this.media});
+  /// false untuk poster besar di DetailPage, yang sudah punya tombol sendiri.
+  final bool bisaTekanLama;
+
+  const Poster({super.key, required this.media, this.bisaTekanLama = true});
 
   @override
   Widget build(BuildContext context) {
+    // watch: lencana muncul atau hilang saat watchlist berubah.
+    final saved = context.watch<WatchlistProvider>().isSaved(media);
+    final warna = Theme.of(context).colorScheme;
+
+    // Hanya long press yang ditangani di sini. Tap tetap milik pemanggil:
+    // lepas cepat = tap, tahan = menu.
+    return GestureDetector(
+      // opaque: area kosong saat poster dimuat juga bisa ditekan.
+      behavior: HitTestBehavior.opaque,
+      onLongPress: bisaTekanLama ? () => _bukaMenu(context) : null,
+      child: Stack(
+        // expand: gambar tetap memenuhi ukuran yang diberikan pemanggil.
+        fit: StackFit.expand,
+        children: [
+          _gambar(context),
+          if (saved)
+            Positioned(
+              top: 4,
+              right: 4,
+              child: Container(
+                padding: const EdgeInsets.all(2),
+                decoration: BoxDecoration(
+                  color: warna.surface,
+                  borderRadius: BorderRadius.circular(6),
+                ),
+                child: Icon(
+                  Icons.bookmark,
+                  size: 16,
+                  color: warna.primary,
+                  semanticLabel: 'Ada di watchlist',
+                ),
+              ),
+            ),
+        ],
+      ),
+    );
+  }
+
+  void _bukaMenu(BuildContext context) {
+    // Diambil sekarang: di tab Watchlist, poster ini hilang dari daftar kalau
+    // watchlist-nya dimatikan lewat menu, sehingga context-nya tidak bisa dipakai.
+    final navigator = Navigator.of(context);
+
+    showModalBottomSheet<void>(
+      context: context,
+      shape: const RoundedRectangleBorder(
+        borderRadius: BorderRadius.vertical(top: Radius.circular(24)),
+      ),
+      builder: (context) {
+        // watch dengan context milik menu: statusnya langsung berubah.
+        final koleksi = context.watch<WatchlistProvider>();
+        final saved = koleksi.isSaved(media);
+        final favorite = koleksi.isFavorite(media);
+
+        return SafeArea(
+          // Bisa digulir supaya tidak overflow saat layar landscape.
+          child: SingleChildScrollView(
+            child: Column(
+              mainAxisSize: MainAxisSize.min,
+              children: [
+                ListTile(
+                  title: Text(
+                    media.title,
+                    style: Theme.of(context).textTheme.titleMedium,
+                  ),
+                ),
+                ListTile(
+                  leading: Icon(saved ? Icons.bookmark : Icons.bookmark_border),
+                  title: Text(saved ? 'Tersimpan' : 'Watchlist'),
+                  onTap: () => context.read<WatchlistProvider>().toggle(media),
+                ),
+                ListTile(
+                  leading: Icon(
+                    favorite ? Icons.favorite : Icons.favorite_border,
+                  ),
+                  title: Text(favorite ? 'Disukai' : 'Favorit'),
+                  onTap: () =>
+                      context.read<WatchlistProvider>().toggleFavorite(media),
+                ),
+                ListTile(
+                  leading: const Icon(Icons.info_outline),
+                  title: const Text('Lihat detail'),
+                  onTap: () {
+                    navigator.pop(); // tutup menu dulu
+                    navigator.push(
+                      MaterialPageRoute<void>(
+                        builder: (context) => DetailPage(media: media),
+                      ),
+                    );
+                  },
+                ),
+              ],
+            ),
+          ),
+        );
+      },
+    );
+  }
+
+  Widget _gambar(BuildContext context) {
     final url = media.posterUrl;
     if (url == null) return _placeholder(context);
 

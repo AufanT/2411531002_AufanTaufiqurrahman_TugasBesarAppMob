@@ -70,8 +70,12 @@ void main() {
   testWidgets('beranda:loading, error, lalu coba lagi menampilkan data', (
     tester,
   ) async {
+    // Poster membaca WatchlistProvider untuk lencana bookmark.
     await tester.pumpWidget(
-      MaterialApp(home: HomePage(service: FakeTmdbService())),
+      ChangeNotifierProvider(
+        create: (_) => WatchlistProvider(FakeWatchlistDb()),
+        child: MaterialApp(home: HomePage(service: FakeTmdbService())),
+      ),
     );
     expect(find.byType(CircularProgressIndicator), findsOneWidget);
 

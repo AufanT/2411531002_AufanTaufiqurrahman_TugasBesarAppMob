@@ -24,6 +24,7 @@ Proyek Akhir mata kuliah Aplikasi Mobile (DIF61144) dan praktikumnya (DIF61145),
 **Beranda**
 - Tiga tab: Film (populer), Series (non-animasi), dan Anime (animasi berbahasa Jepang). Tiap tab menampilkan halaman pertama hasil TMDB.
 - Grid poster dengan indikator loading, placeholder jika poster tidak ada atau gagal dimuat, dan pull-to-refresh.
+- Tekan lama poster (di Beranda dan Koleksi) untuk menu Watchlist, Favorit, dan Lihat detail. Poster yang ada di watchlist diberi lencana bookmark.
 - Tampilan khusus saat memuat, data kosong, dan error (dengan tombol **Coba lagi**). Tiap permintaan ke TMDB punya timeout 10 detik.
 
 **Detail**

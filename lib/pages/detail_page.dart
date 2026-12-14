@@ -34,7 +34,7 @@ class DetailPage extends StatelessWidget {
                   aspectRatio: 2 / 3,
                   child: Hero(
                     tag: media.heroTag,
-                    child: Poster(media: media),
+                    child: Poster(media: media, bisaTekanLama: false),
                   ),
                 ),
               ),
