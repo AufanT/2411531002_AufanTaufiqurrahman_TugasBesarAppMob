@@ -71,6 +71,7 @@ class Poster extends StatelessWidget {
 
     showModalBottomSheet<void>(
       context: context,
+      showDragHandle: true,
       shape: const RoundedRectangleBorder(
         borderRadius: BorderRadius.vertical(top: Radius.circular(24)),
       ),
@@ -79,6 +80,10 @@ class Poster extends StatelessWidget {
         final koleksi = context.watch<WatchlistProvider>();
         final saved = koleksi.isSaved(media);
         final favorite = koleksi.isFavorite(media);
+        final textTheme = Theme.of(context).textTheme;
+        final gayaLabel = textTheme.labelSmall?.copyWith(
+          color: Theme.of(context).colorScheme.primary,
+        );
 
         return SafeArea(
           // Bisa digulir supaya tidak overflow saat layar landscape.
@@ -86,22 +91,57 @@ class Poster extends StatelessWidget {
             child: Column(
               mainAxisSize: MainAxisSize.min,
               children: [
-                ListTile(
-                  title: Text(
-                    media.title,
-                    style: Theme.of(context).textTheme.titleMedium,
+                Padding(
+                  padding: const EdgeInsets.fromLTRB(20, 0, 20, 12),
+                  child: Row(
+                    children: [
+                      ClipRRect(
+                        borderRadius: BorderRadius.circular(12),
+                        child: SizedBox(
+                          width: 48,
+                          height: 72,
+                          child: Poster(
+                            media: media,
+                            bisaTekanLama: false,
+                            tampilkanLencana: false,
+                          ),
+                        ),
+                      ),
+                      const SizedBox(width: 16),
+                      Expanded(
+                        child: Column(
+                          crossAxisAlignment: CrossAxisAlignment.start,
+                          children: [
+                            Text(
+                              media.title,
+                              maxLines: 2,
+                              overflow: TextOverflow.ellipsis,
+                              style: textTheme.titleMedium,
+                            ),
+                            const SizedBox(height: 4),
+                            Text(
+                              '${media.teksMeta} · ${media.teksRating}',
+                              style: textTheme.bodySmall,
+                            ),
+                          ],
+                        ),
+                      ),
+                    ],
                   ),
                 ),
+                const Divider(height: 1),
                 ListTile(
                   leading: Icon(saved ? Icons.bookmark : Icons.bookmark_border),
-                  title: Text(saved ? 'Tersimpan' : 'Watchlist'),
+                  title: const Text('Watchlist'),
+                  trailing: saved ? Text('Tersimpan', style: gayaLabel) : null,
                   onTap: () => context.read<WatchlistProvider>().toggle(media),
                 ),
                 ListTile(
                   leading: Icon(
                     favorite ? Icons.favorite : Icons.favorite_border,
                   ),
-                  title: Text(favorite ? 'Disukai' : 'Favorit'),
+                  title: const Text('Favorit'),
+                  trailing: favorite ? Text('Disukai', style: gayaLabel) : null,
                   onTap: () =>
                       context.read<WatchlistProvider>().toggleFavorite(media),
                 ),
@@ -152,7 +192,11 @@ class Poster extends StatelessWidget {
           builder: (context, constraints) => Column(
             mainAxisAlignment: MainAxisAlignment.center,
             children: [
-              const Icon(Icons.movie_outlined, size: 40),
+              // scaleDown: di header menu (lebar 48) ikonnya ikut mengecil.
+              const FittedBox(
+                fit: BoxFit.scaleDown,
+                child: Icon(Icons.movie_outlined, size: 40),
+              ),
               // Poster kecil (daftar Koleksi): judul tidak muat, ikon saja.
               if (constraints.maxHeight >= 120) ...[
                 const SizedBox(height: 8),
