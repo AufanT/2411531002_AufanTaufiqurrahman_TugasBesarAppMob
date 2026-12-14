@@ -162,3 +162,37 @@ class Poster extends StatelessWidget {
     );
   }
 }
+
+/// Membuka detail. Tag yang sama dipakai Hero di poster asal dan di DetailPage.
+void bukaDetail(BuildContext context, Media media, String heroTag) {
+  Navigator.push(
+    context,
+    MaterialPageRoute<void>(
+      builder: (context) => DetailPage(media: media, heroTag: heroTag),
+    ),
+  );
+}
+
+/// Poster yang bisa ditap ke detail dengan animasi Hero.
+class PosterHero extends StatelessWidget {
+  final Media media;
+  final String tag;
+
+  const PosterHero({super.key, required this.media, required this.tag});
+
+  @override
+  Widget build(BuildContext context) {
+    return GestureDetector(
+      // opaque: area kosong saat poster dimuat juga bisa ditap.
+      behavior: HitTestBehavior.opaque,
+      onTap: () => bukaDetail(context, media, tag),
+      child: ClipRRect(
+        borderRadius: BorderRadius.circular(12), // radius poster di DESIGN.md
+        child: Hero(
+          tag: tag,
+          child: Poster(media: media),
+        ),
+      ),
+    );
+  }
+}
