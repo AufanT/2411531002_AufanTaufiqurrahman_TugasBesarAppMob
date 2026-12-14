@@ -2,6 +2,7 @@ import 'package:flutter/material.dart';
 
 import '../services/auth_service.dart';
 import '../services/tmdb_service.dart';
+import 'cari_page.dart';
 import 'home_page.dart';
 import 'koleksi_page.dart';
 import 'settings_page.dart';
@@ -35,10 +36,7 @@ class _MainShellState extends State<MainShell> {
             enabled: _index == 0,
             child: HomePage(service: widget.service),
           ),
-          Scaffold(
-            appBar: AppBar(title: const Text('Cari')),
-            body: const Center(child: Text('Segera hadir')),
-          ),
+          CariPage(service: widget.service),
           const KoleksiPage(),
           SettingsPage(auth: widget.auth),
         ],

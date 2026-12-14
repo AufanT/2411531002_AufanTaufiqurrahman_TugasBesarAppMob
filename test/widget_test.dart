@@ -165,7 +165,7 @@ void main() {
 
     await tester.tap(menu('Cari'));
     await tester.pumpAndSettle();
-    expect(find.text('Segera hadir'), findsOneWidget);
+    expect(find.text('Ketik judul film, series, atau anime.'), findsOneWidget);
 
     await tester.tap(menu('Koleksi'));
     await tester.pumpAndSettle();

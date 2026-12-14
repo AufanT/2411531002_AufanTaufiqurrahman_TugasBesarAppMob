@@ -25,8 +25,13 @@ Proyek Akhir mata kuliah Aplikasi Mobile (DIF61144) dan praktikumnya (DIF61145),
 - Banner film unggulan (backdrop), lalu tiga baris horizontal: Film Populer, Series Populer (non-animasi), dan Anime Populer (animasi berbahasa Jepang). Tiap baris menampilkan halaman pertama hasil TMDB.
 - **Semua ›** membuka satu kategori dalam grid penuh.
 - Indikator loading, placeholder jika poster tidak ada atau gagal dimuat, dan pull-to-refresh.
-- Tekan lama poster (di Beranda dan Koleksi) untuk menu Watchlist, Favorit, dan Lihat detail. Poster yang ada di watchlist diberi lencana bookmark.
+- Tekan lama poster (di Beranda, Cari, dan Koleksi) untuk menu Watchlist, Favorit, dan Lihat detail. Poster yang ada di watchlist diberi lencana bookmark.
 - Tampilan khusus saat memuat, data kosong, dan error (dengan tombol **Coba lagi**). Tiap baris berdiri sendiri, jadi satu yang gagal tidak mengganggu yang lain. Tiap permintaan ke TMDB punya timeout 10 detik.
+
+**Cari**
+- Mencari film dan series (termasuk anime) berdasarkan judul; request dikirim 500 ms setelah berhenti mengetik. Yang ditampilkan halaman pertama hasil TMDB, tanpa konten dewasa.
+- Hasil berupa grid poster: tap untuk detail (tanpa animasi Hero), tekan lama untuk menu.
+- Tampilan khusus saat belum mengetik, memuat, tidak ada hasil, dan error (dengan tombol **Coba lagi**).
 
 **Detail**
 - Backdrop dengan poster menumpuk, judul, tahun, kotak info (rating, rilis, tipe), dan sinopsis.
