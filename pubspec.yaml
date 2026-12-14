@@ -40,7 +40,7 @@ flutter_launcher_icons:
 flutter:
   uses-material-design: true
 
-  # Aset lokal: logo aplikasi (dipakai di halaman login/splash nanti).
+  # Aset lokal: logo aplikasi (dipakai di halaman login dan beranda).
   assets:
     - assets/images/logo.png
     - assets/images/tmdb-logo.png
