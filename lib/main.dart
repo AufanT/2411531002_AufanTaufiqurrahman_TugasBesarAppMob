@@ -67,6 +67,9 @@ class MyApp extends StatelessWidget {
         onSurface: warnaTeks,
         onSurfaceVariant: warnaTeksRedup,
         outlineVariant: warnaGaris,
+        // Dipakai tab aktif di Koleksi.
+        secondaryContainer: warnaIndikator,
+        onSecondaryContainer: warnaTeks,
         // Bukan `error`: warna ini terlalu gelap untuk teks pesan error.
         errorContainer: warnaHapus,
         onErrorContainer: Colors.white,

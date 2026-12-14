@@ -14,7 +14,15 @@ class Poster extends StatelessWidget {
   /// false untuk poster besar di DetailPage, yang sudah punya tombol sendiri.
   final bool bisaTekanLama;
 
-  const Poster({super.key, required this.media, this.bisaTekanLama = true});
+  /// false di Koleksi: di sana lencana bookmark tidak ditampilkan.
+  final bool tampilkanLencana;
+
+  const Poster({
+    super.key,
+    required this.media,
+    this.bisaTekanLama = true,
+    this.tampilkanLencana = true,
+  });
 
   @override
   Widget build(BuildContext context) {
@@ -33,7 +41,7 @@ class Poster extends StatelessWidget {
         fit: StackFit.expand,
         children: [
           _gambar(context),
-          if (saved)
+          if (saved && tampilkanLencana)
             Positioned(
               top: 4,
               right: 4,
