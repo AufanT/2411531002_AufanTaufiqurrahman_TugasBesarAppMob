@@ -1,9 +1,15 @@
+import 'dart:async';
+
+import 'package:firebase_auth/firebase_auth.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:provider/provider.dart';
+import 'package:shared_preferences/shared_preferences.dart';
+import 'package:tontonin_2011/main.dart';
 import 'package:tontonin_2011/models/media.dart';
 import 'package:tontonin_2011/pages/detail_page.dart';
 import 'package:tontonin_2011/pages/home_page.dart';
+import 'package:tontonin_2011/pages/login_page.dart';
 import 'package:tontonin_2011/providers/watchlist_provider.dart';
 import 'package:tontonin_2011/services/tmdb_service.dart';
 import 'package:tontonin_2011/widgets/poster.dart';
@@ -42,14 +48,26 @@ class FakeTmdbService extends TmdbService {
   }
 }
 
+// User palsu: aplikasi hanya memeriksa apakah user-nya null atau tidak.
+class FakeUser extends Fake implements User {}
+
+// Auth palsu yang sesinya bisa berubah: mulai login, logout mengirim null.
+class FakeAuthBerSesi extends FakeAuthService {
+  final sesi = StreamController<User?>()..add(FakeUser());
+
+  @override
+  Stream<User?> authStateChanges() => sesi.stream;
+
+  @override
+  Future<void> logout() async => sesi.add(null);
+}
+
 void main() {
   testWidgets('beranda: loading, error, lalu coba lagi menampilkan data', (
     tester,
   ) async {
     await tester.pumpWidget(
-      MaterialApp(
-        home: HomePage(service: FakeTmdbService(), auth: FakeAuthService()),
-      ),
+      MaterialApp(home: HomePage(service: FakeTmdbService())),
     );
     expect(find.byType(CircularProgressIndicator), findsOneWidget);
 
@@ -70,9 +88,7 @@ void main() {
     await tester.pumpWidget(
       ChangeNotifierProvider(
         create: (_) => WatchlistProvider(FakeWatchlistDb()),
-        child: MaterialApp(
-          home: HomePage(service: service, auth: FakeAuthService()),
-        ),
+        child: MaterialApp(home: HomePage(service: service)),
       ),
     );
     await tester.pumpAndSettle();
@@ -82,5 +98,44 @@ void main() {
 
     expect(find.byType(DetailPage), findsOneWidget);
     expect(find.text('Sinopsis belum tersedia.'), findsOneWidget);
+  });
+
+  testWidgets('shell: pindah menu, ganti tema, lalu logout ke login', (
+    tester,
+  ) async {
+    SharedPreferences.setMockInitialValues({});
+    final prefs = await SharedPreferences.getInstance();
+    await tester.pumpWidget(
+      MyApp(
+        prefs: prefs,
+        auth: FakeAuthBerSesi(),
+        service: FakeTmdbService()..panggilan = 1,
+        db: FakeWatchlistDb(),
+      ),
+    );
+    await tester.pumpAndSettle();
+    expect(find.text('Film Palsu'), findsOneWidget);
+
+    await tester.tap(find.text('Cari').last);
+    await tester.pumpAndSettle();
+    expect(find.text('Segera hadir'), findsOneWidget);
+
+    await tester.tap(find.text('Koleksi'));
+    await tester.pumpAndSettle();
+    expect(find.text('Belum ada tontonan tersimpan.'), findsOneWidget);
+
+    await tester.tap(find.text('Profil'));
+    await tester.pumpAndSettle();
+    // Ganti tema tidak boleh mengembalikan menu ke Beranda.
+    await tester.tap(find.text('Mode gelap'));
+    await tester.pumpAndSettle();
+    // Ikon matahari: tema sudah berganti dan halaman Profil masih tampil.
+    expect(find.byIcon(Icons.light_mode), findsOneWidget);
+
+    await tester.scrollUntilVisible(find.text('Keluar'), 200);
+    await tester.tap(find.text('Keluar'));
+    await tester.pumpAndSettle();
+    expect(find.byType(LoginPage), findsOneWidget);
+    expect(find.byType(NavigationBar), findsNothing);
   });
 }

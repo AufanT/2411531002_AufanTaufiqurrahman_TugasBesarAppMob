@@ -78,14 +78,8 @@ class SettingsPage extends StatelessWidget {
           ListTile(
             leading: const Icon(Icons.logout),
             title: const Text('Keluar'),
-            onTap: () async {
-              await auth.logout();
-              // Halaman ini menumpuk di atas route pertama, yang sekarang
-              // sudah berisi LoginPage.
-              if (context.mounted) {
-                Navigator.popUntil(context, (route) => route.isFirst);
-              }
-            },
+            // StreamBuilder di main.dart yang mengganti halaman ke login.
+            onTap: auth.logout,
           ),
         ],
       ),

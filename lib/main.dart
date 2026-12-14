@@ -5,8 +5,8 @@ import 'package:provider/provider.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 
 import 'firebase_options.dart';
-import 'pages/home_page.dart';
 import 'pages/login_page.dart';
+import 'pages/main_shell.dart';
 import 'providers/settings_provider.dart';
 import 'providers/watchlist_provider.dart';
 import 'services/auth_service.dart';
@@ -28,12 +28,23 @@ class MyApp extends StatelessWidget {
 
   final AuthService auth;
 
+  // service dan db hanya diisi oleh test, untuk diganti yang palsu.
+  final TmdbService service;
+  final WatchlistDb db;
+
   // Stream dibuat sekali. Kalau dibuat di build, ganti tema membuat stream
   // baru dan beranda dimuat ulang.
   final Stream<User?> userStream;
 
-  MyApp({super.key, required this.prefs, required this.auth})
-    : userStream = auth.authStateChanges();
+  MyApp({
+    super.key,
+    required this.prefs,
+    required this.auth,
+    TmdbService? service,
+    WatchlistDb? db,
+  }) : service = service ?? TmdbService(),
+       db = db ?? WatchlistDb(),
+       userStream = auth.authStateChanges();
 
   ThemeData _tema(Brightness brightness) {
     final gelap = brightness == Brightness.dark;
@@ -94,7 +105,7 @@ class MyApp extends StatelessWidget {
         ChangeNotifierProvider(
           // lazy: false: watchlist langsung dimuat saat aplikasi dibuka.
           lazy: false,
-          create: (_) => WatchlistProvider(WatchlistDb())..load(),
+          create: (_) => WatchlistProvider(db)..load(),
         ),
       ],
       // Builder memberi context di bawah MultiProvider.
@@ -117,7 +128,7 @@ class MyApp extends StatelessWidget {
                 );
               }
               if (snapshot.data == null) return LoginPage(auth: auth);
-              return HomePage(service: TmdbService(), auth: auth);
+              return MainShell(service: service, auth: auth);
             },
           ),
         ),
