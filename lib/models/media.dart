@@ -1,3 +1,13 @@
+const _bulan = [
+  'Jan', 'Feb', 'Mar', 'Apr', 'Mei', 'Jun', //
+  'Jul', 'Agu', 'Sep', 'Okt', 'Nov', 'Des',
+];
+
+/// "15 Des 2026", atau '–' kalau tanggalnya tidak ada.
+String teksTanggal(DateTime? tanggal) => tanggal == null
+    ? '–'
+    : '${tanggal.day} ${_bulan[tanggal.month - 1]} ${tanggal.year}';
+
 /// Satu tontonan dari TMDB: film, series, atau anime.
 class Media {
   final int id;
@@ -65,17 +75,8 @@ class Media {
   // "Film · 2026", atau tipenya saja kalau tahunnya tidak ada.
   String get teksMeta => tahun == null ? labelTipe : '$labelTipe · $tahun';
 
-  static const _bulan = [
-    'Jan', 'Feb', 'Mar', 'Apr', 'Mei', 'Jun', //
-    'Jul', 'Agu', 'Sep', 'Okt', 'Nov', 'Des',
-  ];
-
-  // "15 Des 2026". '–' kalau tanggalnya kosong atau tidak bisa dibaca.
-  String get tanggalRilis {
-    final tanggal = DateTime.tryParse(releaseDate);
-    if (tanggal == null) return '–';
-    return '${tanggal.day} ${_bulan[tanggal.month - 1]} ${tanggal.year}';
-  }
+  // tryParse mengembalikan null kalau kosong atau tidak bisa dibaca.
+  String get tanggalRilis => teksTanggal(DateTime.tryParse(releaseDate));
 
   String? get posterUrl =>
       posterPath == null ? null : 'https://image.tmdb.org/t/p/w500$posterPath';

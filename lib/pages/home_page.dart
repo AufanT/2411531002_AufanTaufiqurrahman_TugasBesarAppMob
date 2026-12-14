@@ -4,6 +4,7 @@ import 'package:flutter/material.dart';
 import 'package:provider/provider.dart';
 
 import '../models/media.dart';
+import '../providers/settings_provider.dart';
 import '../providers/watchlist_provider.dart';
 import '../services/tmdb_service.dart';
 import '../widgets/poster.dart';
@@ -56,15 +57,40 @@ class _HomePageState extends State<HomePage> {
 
   @override
   Widget build(BuildContext context) {
+    // watch: ikon tombol berganti saat tema berubah.
+    final isDark = context.watch<SettingsProvider>().isDark;
+
     return Scaffold(
       appBar: AppBar(
         title: Row(
           children: [
             Image.asset('assets/images/logo.png', width: 32),
             const SizedBox(width: 8),
-            const Text('Tontonin'),
+            // scaleDown: tetap muat di samping tombol tema kalau huruf HP besar.
+            const Flexible(
+              child: FittedBox(fit: BoxFit.scaleDown, child: Text('Tontonin')),
+            ),
           ],
         ),
+        actions: [
+          IconButton(
+            tooltip: isDark ? 'Ganti ke mode terang' : 'Ganti ke mode gelap',
+            // read: cukup memanggil aksi. Pilihan disimpan di
+            // shared_preferences oleh SettingsProvider.
+            onPressed: () => context.read<SettingsProvider>().setDark(!isDark),
+            icon: AnimatedSwitcher(
+              duration: const Duration(milliseconds: 400),
+              transitionBuilder: (child, animation) =>
+                  ScaleTransition(scale: animation, child: child),
+              child: Icon(
+                isDark ? Icons.dark_mode : Icons.light_mode,
+                // Key berbeda menandai child baru, sehingga animasi berjalan.
+                key: ValueKey(isDark),
+              ),
+            ),
+          ),
+          const SizedBox(width: 8),
+        ],
       ),
       body: RefreshIndicator(
         onRefresh: _muatSemua,

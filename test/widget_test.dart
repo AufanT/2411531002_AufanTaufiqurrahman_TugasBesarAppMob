@@ -10,6 +10,7 @@ import 'package:tontonin_2011/models/media.dart';
 import 'package:tontonin_2011/pages/detail_page.dart';
 import 'package:tontonin_2011/pages/home_page.dart';
 import 'package:tontonin_2011/pages/login_page.dart';
+import 'package:tontonin_2011/providers/settings_provider.dart';
 import 'package:tontonin_2011/providers/watchlist_provider.dart';
 import 'package:tontonin_2011/services/tmdb_service.dart';
 
@@ -47,8 +48,18 @@ class FakeTmdbService extends TmdbService {
   }
 }
 
-// User palsu: aplikasi hanya memeriksa apakah user-nya null atau tidak.
-class FakeUser extends Fake implements User {}
+// User palsu: hanya berisi yang ditampilkan di Profil.
+class FakeUser extends Fake implements User {
+  @override
+  String? get email => 'budi@contoh.com';
+
+  // Jam 12.00 UTC: tanggalnya sama di hampir semua zona waktu.
+  @override
+  UserMetadata get metadata => UserMetadata(
+    DateTime.utc(2026, 1, 15, 12).millisecondsSinceEpoch,
+    DateTime.utc(2026, 12, 14, 12).millisecondsSinceEpoch,
+  );
+}
 
 // Auth palsu yang sesinya bisa berubah: mulai login, logout mengirim null.
 class FakeAuthBerSesi extends FakeAuthService {
@@ -68,14 +79,25 @@ Finder menu(String label) =>
 Finder hero(String tag) =>
     find.byWidgetPredicate((widget) => widget is Hero && widget.tag == tag);
 
-// Sama seperti main.dart: provider berada di atas MaterialApp. Poster
-// membacanya untuk lencana bookmark.
-Widget beranda(TmdbService service) => ChangeNotifierProvider(
-  create: (_) => WatchlistProvider(FakeWatchlistDb()),
+// Diisi setUp dengan shared_preferences palsu (di memori).
+late SharedPreferences prefs;
+
+// Sama seperti main.dart: provider berada di atas MaterialApp. Poster membaca
+// watchlist untuk lencana, AppBar beranda membaca setelan tema.
+Widget beranda(TmdbService service) => MultiProvider(
+  providers: [
+    ChangeNotifierProvider(create: (_) => SettingsProvider(prefs)),
+    ChangeNotifierProvider(create: (_) => WatchlistProvider(FakeWatchlistDb())),
+  ],
   child: MaterialApp(home: HomePage(service: service)),
 );
 
 void main() {
+  setUp(() async {
+    SharedPreferences.setMockInitialValues({});
+    prefs = await SharedPreferences.getInstance();
+  });
+
   testWidgets('beranda: satu baris gagal, baris lain tetap tampil', (
     tester,
   ) async {
@@ -192,18 +214,27 @@ void main() {
   testWidgets('shell: pindah menu, ganti tema, lalu logout ke login', (
     tester,
   ) async {
-    SharedPreferences.setMockInitialValues({});
-    final prefs = await SharedPreferences.getInstance();
+    final service = FakeTmdbService()..panggilan = 1;
     await tester.pumpWidget(
       MyApp(
         prefs: prefs,
         auth: FakeAuthBerSesi(),
-        service: FakeTmdbService()..panggilan = 1,
+        service: service,
         db: FakeWatchlistDb(),
       ),
     );
     await tester.pumpAndSettle();
     expect(find.text('Film Palsu'), findsNWidgets(2));
+
+    // Tombol tema di AppBar: ikon berganti, pilihan tersimpan, dan beranda
+    // tidak dimuat ulang (tetap 4 panggilan).
+    expect(find.byIcon(Icons.dark_mode), findsOneWidget);
+    await tester.tap(find.byTooltip('Ganti ke mode terang'));
+    await tester.pumpAndSettle();
+    expect(find.byIcon(Icons.light_mode), findsOneWidget);
+    expect(find.byIcon(Icons.dark_mode), findsNothing);
+    expect(prefs.getBool('mode_gelap'), isFalse);
+    expect(service.panggilan, 4);
 
     await tester.tap(menu('Cari'));
     await tester.pumpAndSettle();
@@ -215,11 +246,13 @@ void main() {
 
     await tester.tap(menu('Profil'));
     await tester.pumpAndSettle();
-    // Ganti tema tidak boleh mengembalikan menu ke Beranda.
-    await tester.tap(find.text('Mode gelap'));
-    await tester.pumpAndSettle();
-    // Ikon matahari: tema sudah berganti dan halaman Profil masih tampil.
-    expect(find.byIcon(Icons.light_mode), findsOneWidget);
+    // Data akun: huruf awal, email, dan dua tanggal dari metadata.
+    expect(find.widgetWithText(CircleAvatar, 'B'), findsOneWidget);
+    expect(find.text('budi@contoh.com'), findsOneWidget);
+    expect(find.text('15 Jan 2026'), findsOneWidget);
+    expect(find.text('14 Des 2026'), findsOneWidget);
+    // Tema diganti dari Beranda, bukan dari Profil lagi.
+    expect(find.byType(Switch), findsNothing);
 
     await tester.scrollUntilVisible(find.text('Keluar'), 200);
     await tester.tap(find.text('Keluar'));

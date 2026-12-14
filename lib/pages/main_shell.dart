@@ -1,3 +1,4 @@
+import 'package:firebase_auth/firebase_auth.dart';
 import 'package:flutter/material.dart';
 
 import '../services/auth_service.dart';
@@ -12,8 +13,14 @@ import 'settings_page.dart';
 class MainShell extends StatefulWidget {
   final TmdbService service;
   final AuthService auth;
+  final User user; // yang sedang login, ditampilkan di Profil
 
-  const MainShell({super.key, required this.service, required this.auth});
+  const MainShell({
+    super.key,
+    required this.service,
+    required this.auth,
+    required this.user,
+  });
 
   @override
   State<MainShell> createState() => _MainShellState();
@@ -30,15 +37,19 @@ class _MainShellState extends State<MainShell> {
       body: IndexedStack(
         index: _index,
         children: [
-          // Halaman tersembunyi tetap terpasang. Tanpa ini Hero di beranda ikut
-          // terbang saat detail dibuka dari Koleksi.
+          // Halaman tersembunyi tetap terpasang. HeroMode hanya aktif untuk tab
+          // yang terlihat, supaya poster di tab tersembunyi tidak ikut terbang
+          // saat detail dibuka.
           HeroMode(
             enabled: _index == 0,
             child: HomePage(service: widget.service),
           ),
-          CariPage(service: widget.service),
+          HeroMode(
+            enabled: _index == 1,
+            child: CariPage(service: widget.service),
+          ),
           const KoleksiPage(),
-          SettingsPage(auth: widget.auth),
+          SettingsPage(auth: widget.auth, user: widget.user),
         ],
       ),
       bottomNavigationBar: NavigationBar(

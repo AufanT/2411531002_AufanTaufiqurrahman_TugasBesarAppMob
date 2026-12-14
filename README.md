@@ -30,12 +30,12 @@ Proyek Akhir mata kuliah Aplikasi Mobile (DIF61144) dan praktikumnya (DIF61145),
 
 **Cari**
 - Mencari film dan series (termasuk anime) berdasarkan judul; request dikirim 500 ms setelah berhenti mengetik. Yang ditampilkan halaman pertama hasil TMDB, tanpa konten dewasa.
-- Hasil berupa grid poster: tap untuk detail (tanpa animasi Hero), tekan lama untuk menu.
+- Hasil berupa grid poster: tap untuk detail, tekan lama untuk menu.
 - Tampilan khusus saat belum mengetik, memuat, tidak ada hasil, dan error (dengan tombol **Coba lagi**).
 
 **Detail**
 - Backdrop dengan poster menumpuk, judul, tahun, kotak info (rating, rilis, tipe), dan sinopsis.
-- Animasi Hero pada poster dari beranda ke detail.
+- Animasi Hero pada poster dari Beranda, halaman Semua, dan hasil Cari ke detail.
 - Tombol Watchlist dan Favorit untuk menyimpan atau menghapus.
 
 **Koleksi**
@@ -45,8 +45,11 @@ Proyek Akhir mata kuliah Aplikasi Mobile (DIF61144) dan praktikumnya (DIF61145),
 - Tap item untuk membuka detail, geser ke kiri untuk menghapus.
 - Berlaku per perangkat, tidak dipisah per akun.
 
+**Tema**
+- Tombol bulan/matahari di kanan atas Beranda mengganti mode gelap/terang dengan animasi ikon. Pilihan disimpan di `shared_preferences` (bawaan: gelap).
+
 **Profil**
-- Mode gelap/terang dengan animasi ikon, disimpan di `shared_preferences` (bawaan: gelap).
+- Huruf awal email, email, tanggal akun dibuat, dan terakhir login.
 - Identitas pemilik, atribusi TMDB, dan tombol keluar.
 
 ## Cara menjalankan

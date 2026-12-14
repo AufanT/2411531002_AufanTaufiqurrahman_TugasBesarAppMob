@@ -141,8 +141,9 @@ class MyApp extends StatelessWidget {
                   body: Center(child: CircularProgressIndicator()),
                 );
               }
-              if (snapshot.data == null) return LoginPage(auth: auth);
-              return MainShell(service: service, auth: auth);
+              final user = snapshot.data;
+              if (user == null) return LoginPage(auth: auth);
+              return MainShell(service: service, auth: auth, user: user);
             },
           ),
         ),

@@ -1,41 +1,52 @@
+import 'package:firebase_auth/firebase_auth.dart';
 import 'package:flutter/material.dart';
-import 'package:provider/provider.dart';
 
-import '../providers/settings_provider.dart';
+import '../models/media.dart';
 import '../services/auth_service.dart';
 
-/// Profil: pengaturan tampilan, identitas pemilik, dan atribusi TMDB.
+/// Profil: akun yang login, identitas pemilik, atribusi TMDB, dan Keluar.
 class SettingsPage extends StatelessWidget {
   final AuthService auth;
+  final User user;
 
-  const SettingsPage({super.key, required this.auth});
+  const SettingsPage({super.key, required this.auth, required this.user});
 
   @override
   Widget build(BuildContext context) {
-    final isDark = context.watch<SettingsProvider>().isDark;
+    // Akun email/password tidak punya foto, jadi dipakai huruf awal email.
+    final email = user.email ?? '';
+    // Firebase memberi waktu UTC, ditampilkan menurut zona waktu HP.
+    final dibuat = user.metadata.creationTime?.toLocal();
+    final terakhirLogin = user.metadata.lastSignInTime?.toLocal();
 
     return Scaffold(
       appBar: AppBar(title: const Text('Profil')),
       body: ListView(
         children: [
-          const SizedBox(height: 24),
-          AnimatedSwitcher(
-            duration: const Duration(milliseconds: 400),
-            transitionBuilder: (child, animation) =>
-                ScaleTransition(scale: animation, child: child),
-            child: Icon(
-              isDark ? Icons.dark_mode : Icons.light_mode,
-              // Key berbeda menandai child baru, sehingga animasi berjalan.
-              key: ValueKey(isDark),
-              size: 96,
+          const SizedBox(height: 16),
+          Center(
+            child: CircleAvatar(
+              radius: 40,
+              child: Text(
+                email.isEmpty ? '?' : email[0].toUpperCase(),
+                style: Theme.of(context).textTheme.headlineSmall,
+              ),
             ),
           ),
+          const SizedBox(height: 12),
+          Text(
+            email,
+            textAlign: TextAlign.center,
+            style: Theme.of(context).textTheme.titleMedium,
+          ),
           const SizedBox(height: 16),
-          SwitchListTile(
-            title: const Text('Mode gelap'),
-            value: isDark,
-            onChanged: (value) =>
-                context.read<SettingsProvider>().setDark(value),
+          ListTile(
+            title: const Text('Akun dibuat'),
+            subtitle: Text(teksTanggal(dibuat)),
+          ),
+          ListTile(
+            title: const Text('Terakhir login'),
+            subtitle: Text(teksTanggal(terakhirLogin)),
           ),
           const Divider(),
           const ListTile(
