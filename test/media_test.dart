@@ -36,6 +36,24 @@ void main() {
     expect(buat('', 0).teksRating, '★ –');
   });
 
+  test('tanggalRilis memakai nama bulan Indonesia, dan labelTipe', () {
+    Media buat(String type, String releaseDate) => Media(
+      id: 1,
+      type: type,
+      title: 'Judul',
+      posterPath: null,
+      overview: '',
+      voteAverage: 0,
+      releaseDate: releaseDate,
+    );
+
+    expect(buat('movie', '2026-12-15').tanggalRilis, '15 Des 2026');
+    expect(buat('movie', '2024-05-01').tanggalRilis, '1 Mei 2024');
+    expect(buat('movie', '').tanggalRilis, '–');
+    expect(buat('movie', '').labelTipe, 'Film');
+    expect(buat('tv', '').labelTipe, 'TV');
+  });
+
   test('fromJson membaca bentuk film', () {
     final media = Media.fromJson({
       'id': 1,

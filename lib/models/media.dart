@@ -51,13 +51,28 @@ class Media {
   // Tag Hero: id film dan TV bisa sama, jadi digabung dengan type.
   String get heroTag => '$type-$id';
 
-  // Dipakai banner Beranda. null kalau tanggal rilis tidak diketahui.
+  // Dipakai banner Beranda dan detail. null kalau tanggal rilis tidak diketahui.
   String? get tahun =>
       releaseDate.length >= 4 ? releaseDate.substring(0, 4) : null;
 
   // TMDB mengirim 0 kalau belum ada yang menilai.
   String get teksRating =>
       '★ ${voteAverage == 0 ? '–' : voteAverage.toStringAsFixed(1)}';
+
+  // Anime juga 'tv': model tidak menyimpan genre.
+  String get labelTipe => type == 'movie' ? 'Film' : 'TV';
+
+  static const _bulan = [
+    'Jan', 'Feb', 'Mar', 'Apr', 'Mei', 'Jun', //
+    'Jul', 'Agu', 'Sep', 'Okt', 'Nov', 'Des',
+  ];
+
+  // "15 Des 2026". '–' kalau tanggalnya kosong atau tidak bisa dibaca.
+  String get tanggalRilis {
+    final tanggal = DateTime.tryParse(releaseDate);
+    if (tanggal == null) return '–';
+    return '${tanggal.day} ${_bulan[tanggal.month - 1]} ${tanggal.year}';
+  }
 
   String? get posterUrl =>
       posterPath == null ? null : 'https://image.tmdb.org/t/p/w500$posterPath';
