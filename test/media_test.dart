@@ -19,6 +19,23 @@ void main() {
     expect(hasil.backdropPath, isNull);
   });
 
+  test('tahun dan teksRating, termasuk saat datanya kosong', () {
+    Media buat(String releaseDate, double voteAverage) => Media(
+      id: 1,
+      type: 'movie',
+      title: 'Judul',
+      posterPath: null,
+      overview: '',
+      voteAverage: voteAverage,
+      releaseDate: releaseDate,
+    );
+
+    expect(buat('2024-01-02', 7.46).tahun, '2024');
+    expect(buat('2024-01-02', 7.46).teksRating, '★ 7.5');
+    expect(buat('', 0).tahun, isNull);
+    expect(buat('', 0).teksRating, '★ –');
+  });
+
   test('fromJson membaca bentuk film', () {
     final media = Media.fromJson({
       'id': 1,

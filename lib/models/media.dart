@@ -51,6 +51,14 @@ class Media {
   // Tag Hero: id film dan TV bisa sama, jadi digabung dengan type.
   String get heroTag => '$type-$id';
 
+  // Dipakai banner Beranda. null kalau tanggal rilis tidak diketahui.
+  String? get tahun =>
+      releaseDate.length >= 4 ? releaseDate.substring(0, 4) : null;
+
+  // TMDB mengirim 0 kalau belum ada yang menilai.
+  String get teksRating =>
+      '★ ${voteAverage == 0 ? '–' : voteAverage.toStringAsFixed(1)}';
+
   String? get posterUrl =>
       posterPath == null ? null : 'https://image.tmdb.org/t/p/w500$posterPath';
 
