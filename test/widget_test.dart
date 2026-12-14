@@ -48,6 +48,27 @@ class FakeTmdbService extends TmdbService {
   }
 }
 
+// 6 film untuk carousel. Rating = id, supaya meta di panel bisa dibedakan.
+class FakeTmdbBanyakFilm extends FakeTmdbService {
+  FakeTmdbBanyakFilm() {
+    panggilan = 1; // series dan anime tidak gagal
+  }
+
+  @override
+  Future<List<Media>> getMovies() async => [
+    for (var id = 1; id <= 6; id++)
+      Media(
+        id: id,
+        type: 'movie',
+        title: 'Film $id',
+        posterPath: null,
+        overview: '',
+        voteAverage: id.toDouble(),
+        releaseDate: '2024-05-01',
+      ),
+  ];
+}
+
 // User palsu: hanya berisi yang ditampilkan di Profil.
 class FakeUser extends Fake implements User {
   @override
@@ -177,6 +198,67 @@ void main() {
 
     await tekan('Lihat detail');
     expect(tester.widget<DetailPage>(find.byType(DetailPage)).heroTag, isNull);
+  });
+
+  // Meta di panel banner untuk film ke-[id].
+  Finder panel(int id) => find.text('2024 · ★ $id.0');
+
+  // Menunggu satu detak timer dan animasi gesernya.
+  Future<void> lewat5Detik(WidgetTester tester) async {
+    await tester.pump(const Duration(seconds: 5));
+    await tester.pumpAndSettle();
+  }
+
+  testWidgets('beranda: carousel 5 film berganti tiap 5 detik', (tester) async {
+    await tester.pumpWidget(beranda(FakeTmdbBanyakFilm()));
+    await tester.pumpAndSettle();
+
+    for (var i = 0; i < 5; i++) {
+      expect(find.byKey(ValueKey('titik-$i')), findsOneWidget);
+    }
+    expect(find.byKey(const ValueKey('titik-5')), findsNothing);
+    expect(panel(1), findsOneWidget);
+
+    for (final id in [2, 3, 4, 5, 1]) {
+      await lewat5Detik(tester);
+      expect(panel(id), findsOneWidget);
+    }
+  });
+
+  testWidgets('beranda: carousel berhenti saat digeser, tombol mengikuti', (
+    tester,
+  ) async {
+    await tester.pumpWidget(beranda(FakeTmdbBanyakFilm()));
+    await tester.pumpAndSettle();
+
+    // Digeser sedikit lalu ditahan: tidak boleh berganti sendiri.
+    final jari = await tester.startGesture(
+      tester.getCenter(find.byType(PageView)),
+    );
+    await jari.moveBy(const Offset(-30, 0));
+    await jari.moveBy(const Offset(-30, 0));
+    await tester.pump(const Duration(seconds: 12));
+    await tester.pumpAndSettle();
+    expect(panel(1), findsOneWidget);
+
+    await jari.up();
+    await tester.pumpAndSettle();
+    await lewat5Detik(tester);
+    expect(panel(2), findsOneWidget);
+
+    // Tombol ada di bawah tepi layar test.
+    await tester.ensureVisible(find.text('+ Watchlist'));
+    await tester.pumpAndSettle();
+    await tester.tap(find.text('+ Watchlist'));
+    await tester.pumpAndSettle();
+    expect(find.text('Tersimpan'), findsOneWidget);
+
+    await tester.tap(find.text('Lihat detail'));
+    await tester.pumpAndSettle();
+    expect(
+      tester.widget<DetailPage>(find.byType(DetailPage)).media.title,
+      'Film 2',
+    );
   });
 
   testWidgets('beranda: tidak overflow di HP sempit dengan huruf besar', (

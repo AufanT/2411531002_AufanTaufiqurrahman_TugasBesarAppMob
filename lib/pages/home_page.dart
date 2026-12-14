@@ -109,7 +109,11 @@ class _HomePageState extends State<HomePage> {
                   if (items == null || items.isEmpty) {
                     return const SizedBox.shrink();
                   }
-                  return _Banner(media: items.first);
+                  // Key baru setelah dimuat ulang: carousel mulai dari film 1.
+                  return _Banner(
+                    key: ObjectKey(items),
+                    items: items.take(5).toList(),
+                  );
                 },
               ),
               _Baris(
@@ -144,17 +148,67 @@ class _HomePageState extends State<HomePage> {
   }
 }
 
-/// Film unggulan: gambar di atas, panel berisi judul dan tombol di bawahnya.
-/// Memakai backdrop, kalau tidak ada memakai poster.
-class _Banner extends StatelessWidget {
-  final Media media;
+/// Carousel film unggulan: gambar yang bisa digeser, titik penanda, lalu panel
+/// judul dan tombol untuk film yang sedang tampil. Ganti sendiri tiap 5 detik.
+class _Banner extends StatefulWidget {
+  final List<Media> items; // tidak kosong
 
-  const _Banner({required this.media});
+  const _Banner({super.key, required this.items});
+
+  @override
+  State<_Banner> createState() => _BannerState();
+}
+
+class _BannerState extends State<_Banner> {
+  final _controller = PageController();
+  int _index = 0;
+  Timer? _timer;
+
+  @override
+  void initState() {
+    super.initState();
+    _mulaiTimer();
+  }
+
+  void _mulaiTimer() {
+    final jumlah = widget.items.length;
+    if (jumlah < 2) return;
+    _timer = Timer.periodic(const Duration(seconds: 5), (_) {
+      _controller.animateToPage(
+        (_index + 1) % jumlah, // dari film terakhir kembali ke film 1
+        duration: const Duration(milliseconds: 400),
+        curve: Curves.easeInOut,
+      );
+    });
+  }
+
+  @override
+  void dispose() {
+    _timer?.cancel();
+    _controller.dispose();
+    super.dispose();
+  }
+
+  // Gambar satu film: backdrop, kalau tidak ada memakai poster.
+  Widget _gambar(Media media, Widget blok) {
+    final url = media.backdropUrl ?? media.posterUrl;
+    if (url == null) return blok;
+    return Image.network(
+      url,
+      fit: BoxFit.cover,
+      semanticLabel: media.title,
+      loadingBuilder: (context, child, progress) => progress == null
+          ? child
+          : const Center(child: CircularProgressIndicator()),
+      errorBuilder: (context, error, stackTrace) => blok,
+    );
+  }
 
   @override
   Widget build(BuildContext context) {
     final theme = Theme.of(context);
-    final url = media.backdropUrl ?? media.posterUrl;
+    final jumlah = widget.items.length;
+    final media = widget.items[_index];
     final tahun = media.tahun;
     // watch: label tombol berubah saat watchlist berubah.
     final saved = context.watch<WatchlistProvider>().isSaved(media);
@@ -176,23 +230,57 @@ class _Banner extends StatelessWidget {
             child: Column(
               crossAxisAlignment: CrossAxisAlignment.stretch,
               children: [
+                // Hanya gambar yang digeser, jadi tinggi panel tidak perlu
+                // ditentukan dan tetap aman kalau huruf HP diperbesar.
                 AspectRatio(
                   aspectRatio: 16 / 9,
-                  child: url == null
-                      ? blok
-                      : Image.network(
-                          url,
-                          fit: BoxFit.cover,
-                          semanticLabel: media.title,
-                          loadingBuilder: (context, child, progress) =>
-                              progress == null
-                              ? child
-                              : const Center(
-                                  child: CircularProgressIndicator(),
-                                ),
-                          errorBuilder: (context, error, stackTrace) => blok,
-                        ),
+                  child: NotificationListener<ScrollNotification>(
+                    onNotification: (notification) {
+                      // dragDetails hanya ada kalau digeser jari, bukan oleh
+                      // animateToPage dari timer.
+                      if (notification is ScrollStartNotification &&
+                          notification.dragDetails != null) {
+                        _timer?.cancel();
+                      } else if (notification is ScrollEndNotification &&
+                          !(_timer?.isActive ?? false)) {
+                        _mulaiTimer();
+                      }
+                      return false;
+                    },
+                    child: PageView.builder(
+                      controller: _controller,
+                      itemCount: jumlah,
+                      onPageChanged: (index) => setState(() => _index = index),
+                      itemBuilder: (context, index) =>
+                          _gambar(widget.items[index], blok),
+                    ),
+                  ),
                 ),
+                if (jumlah > 1)
+                  Padding(
+                    padding: const EdgeInsets.only(top: 8),
+                    child: Semantics(
+                      label: 'Film ${_index + 1} dari $jumlah',
+                      child: Row(
+                        mainAxisAlignment: MainAxisAlignment.center,
+                        children: [
+                          for (var i = 0; i < jumlah; i++)
+                            Container(
+                              key: ValueKey('titik-$i'),
+                              width: 8,
+                              height: 8,
+                              margin: const EdgeInsets.symmetric(horizontal: 3),
+                              decoration: BoxDecoration(
+                                shape: BoxShape.circle,
+                                color: i == _index
+                                    ? theme.colorScheme.primary
+                                    : theme.colorScheme.outlineVariant,
+                              ),
+                            ),
+                        ],
+                      ),
+                    ),
+                  ),
                 Padding(
                   padding: const EdgeInsets.all(12),
                   child: Column(
@@ -206,7 +294,8 @@ class _Banner extends StatelessWidget {
                       ),
                       Text(
                         media.title,
-                        maxLines: 2,
+                        // 1 baris: tinggi panel tetap saat film berganti.
+                        maxLines: 1,
                         overflow: TextOverflow.ellipsis,
                         style: theme.textTheme.titleMedium,
                       ),

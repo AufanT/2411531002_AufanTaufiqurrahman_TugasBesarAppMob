@@ -22,7 +22,7 @@ Proyek Akhir mata kuliah Aplikasi Mobile (DIF61144) dan praktikumnya (DIF61145),
 - Beranda hanya bisa dibuka setelah login.
 
 **Beranda**
-- Banner film unggulan (backdrop, judul, tahun, rating, tombol Lihat detail dan Watchlist), lalu tiga baris horizontal: Film Populer, Series Populer (non-animasi), dan Anime Populer (animasi berbahasa Jepang). Tiap baris menampilkan halaman pertama hasil TMDB.
+- Carousel 5 film unggulan (backdrop, judul, tahun, rating, tombol Lihat detail dan Watchlist) yang berganti tiap 5 detik dan bisa digeser, lalu tiga baris horizontal: Film Populer, Series Populer (non-animasi), dan Anime Populer (animasi berbahasa Jepang). Tiap baris menampilkan halaman pertama hasil TMDB.
 - **Semua ›** membuka satu kategori dalam grid penuh.
 - Indikator loading, placeholder jika poster tidak ada atau gagal dimuat, dan pull-to-refresh.
 - Tekan lama poster (di Beranda, Cari, dan Koleksi) untuk menu Watchlist, Favorit, dan Lihat detail. Poster yang ada di watchlist diberi lencana bookmark (kecuali di Koleksi).
