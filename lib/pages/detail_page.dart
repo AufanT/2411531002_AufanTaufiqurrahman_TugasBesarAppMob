@@ -23,7 +23,6 @@ class DetailPage extends StatelessWidget {
     final koleksi = context.watch<WatchlistProvider>();
     final saved = koleksi.isSaved(media);
     final favorite = koleksi.isFavorite(media);
-    final tanggal = media.releaseDate;
 
     return Scaffold(
       // SafeArea: tanpa AppBar, gambar tidak boleh tertimpa status bar.
@@ -42,39 +41,16 @@ class DetailPage extends StatelessWidget {
                     child: Column(
                       crossAxisAlignment: CrossAxisAlignment.stretch,
                       children: [
-                        Text(media.title, style: textTheme.headlineSmall),
-                        if (tanggal.length >= 4)
-                          Align(
-                            alignment: Alignment.centerLeft,
-                            child: Chip(label: Text(tanggal.substring(0, 4))),
-                          ),
-                        const SizedBox(height: 12),
                         // IntrinsicHeight: ketiga kotak sama tinggi.
                         IntrinsicHeight(
                           child: Row(
                             crossAxisAlignment: CrossAxisAlignment.stretch,
                             children: [
-                              // TMDB mengirim 0 kalau belum ada yang menilai.
-                              _kotak(
-                                context,
-                                'Rating',
-                                media.voteAverage == 0
-                                    ? '–'
-                                    : media.voteAverage.toStringAsFixed(1),
-                              ),
+                              _kotak(context, 'Rating', media.teksRating),
                               const SizedBox(width: 12),
-                              _kotak(
-                                context,
-                                'Rilis',
-                                tanggal.isEmpty ? '–' : tanggal,
-                              ),
+                              _kotak(context, 'Rilis', media.tanggalRilis),
                               const SizedBox(width: 12),
-                              // Anime juga 'tv': model tidak menyimpan genre.
-                              _kotak(
-                                context,
-                                'Tipe',
-                                media.type == 'movie' ? 'Film' : 'TV',
-                              ),
+                              _kotak(context, 'Tipe', media.labelTipe),
                             ],
                           ),
                         ),
@@ -113,6 +89,8 @@ class DetailPage extends StatelessWidget {
                           ],
                         ),
                         const SizedBox(height: 16),
+                        Text('Sinopsis', style: textTheme.titleMedium),
+                        const SizedBox(height: 8),
                         Text(
                           media.overview.isEmpty
                               ? 'Sinopsis belum tersedia.'
@@ -141,49 +119,79 @@ class DetailPage extends StatelessWidget {
     );
   }
 
-  // Backdrop setinggi 250, dengan poster menumpuk di tepi bawahnya. Tinggi 340
-  // = 250 + separuh poster, supaya poster tetap di dalam Stack dan bisa disentuh.
+  // Backdrop setinggi 250, poster menumpuk 90 px di tepi bawahnya, judul dan
+  // meta di kanan poster. Tinggi Stack mengikuti isi, jadi judul panjang tidak
+  // terpotong dan poster tetap bisa disentuh.
   Widget _kepala(BuildContext context) {
     final url = media.backdropUrl;
+    final tahun = media.tahun;
+    final textTheme = Theme.of(context).textTheme;
     // surfaceContainerHighest = warna surface di DESIGN.md.
     final blok = ColoredBox(
       color: Theme.of(context).colorScheme.surfaceContainerHighest,
     );
 
-    return SizedBox(
-      height: 340,
-      child: Stack(
-        children: [
-          SizedBox(
-            width: double.infinity,
-            height: 250,
-            child: url == null
-                ? blok
-                : Image.network(
-                    url,
-                    fit: BoxFit.cover,
-                    loadingBuilder: (context, child, progress) =>
-                        progress == null
-                        ? child
-                        : const Center(child: CircularProgressIndicator()),
-                    errorBuilder: (context, error, stackTrace) => blok,
+    return Stack(
+      children: [
+        Positioned(
+          top: 0,
+          left: 0,
+          right: 0,
+          height: 250,
+          child: url == null
+              ? blok
+              : Image.network(
+                  url,
+                  fit: BoxFit.cover,
+                  loadingBuilder: (context, child, progress) => progress == null
+                      ? child
+                      : const Center(child: CircularProgressIndicator()),
+                  errorBuilder: (context, error, stackTrace) => blok,
+                ),
+        ),
+        Padding(
+          padding: const EdgeInsets.fromLTRB(20, 160, 20, 0),
+          child: Row(
+            crossAxisAlignment: CrossAxisAlignment.start,
+            children: [
+              SizedBox(
+                width: 120,
+                height: 180,
+                child: ClipRRect(
+                  borderRadius: BorderRadius.circular(12),
+                  child: Hero(
+                    tag: heroTag ?? media.heroTag,
+                    child: Poster(media: media, bisaTekanLama: false),
                   ),
-          ),
-          Positioned(
-            left: 20,
-            bottom: 0,
-            width: 120,
-            height: 180,
-            child: ClipRRect(
-              borderRadius: BorderRadius.circular(12),
-              child: Hero(
-                tag: heroTag ?? media.heroTag,
-                child: Poster(media: media, bisaTekanLama: false),
+                ),
               ),
-            ),
+              const SizedBox(width: 12),
+              Expanded(
+                child: Padding(
+                  // 90 px bagian backdrop di samping poster + jarak 12.
+                  padding: const EdgeInsets.only(top: 102),
+                  child: Column(
+                    crossAxisAlignment: CrossAxisAlignment.start,
+                    children: [
+                      Text(
+                        media.title,
+                        style: textTheme.headlineSmall?.copyWith(fontSize: 20),
+                      ),
+                      const SizedBox(height: 4),
+                      Text(
+                        tahun == null
+                            ? media.labelTipe
+                            : '${media.labelTipe} · $tahun',
+                        style: textTheme.bodySmall,
+                      ),
+                    ],
+                  ),
+                ),
+              ),
+            ],
           ),
-        ],
-      ),
+        ),
+      ],
     );
   }
 

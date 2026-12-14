@@ -52,9 +52,22 @@ void main() {
       tester.widget<Hero>(find.byType(Hero)).tag,
       'baris-${media.heroTag}',
     );
-    for (final teks in ['2024', 'Rating', '8.5', 'Rilis', '2024-05-01']) {
+    for (final teks in [
+      'TV · 2024',
+      'Rating',
+      '★ 8.5',
+      'Rilis',
+      '1 Mei 2024',
+      'Sinopsis',
+    ]) {
       expect(find.text(teks), findsOneWidget);
     }
+    // Judul dan meta di kanan poster, di bawah backdrop (tinggi 250).
+    final poster = tester.getRect(find.byType(Poster));
+    // last: placeholder poster juga menampilkan judul.
+    final judul = tester.getTopLeft(find.text(media.title).last);
+    expect(judul.dx, greaterThan(poster.right));
+    expect(judul.dy, greaterThan(250));
     expect(find.text('Tipe'), findsOneWidget);
     expect(find.text('TV'), findsOneWidget);
 
@@ -80,9 +93,9 @@ void main() {
     );
     await bukaDiHpKecil(tester, media, FakeWatchlistDb());
 
-    expect(find.byType(Chip), findsNothing);
-    expect(find.text('–'), findsNWidgets(2)); // rating dan rilis
-    expect(find.text('Film'), findsOneWidget);
+    expect(find.text('★ –'), findsOneWidget);
+    expect(find.text('–'), findsOneWidget); // rilis
+    expect(find.text('Film'), findsNWidgets(2)); // meta dan kotak Tipe
     expect(find.text('Sinopsis belum tersedia.'), findsOneWidget);
   });
 }
