@@ -9,9 +9,9 @@ import '../widgets/poster.dart';
 class DetailPage extends StatelessWidget {
   final Media media;
 
-  /// Tag Hero milik poster yang ditap di baris Beranda atau halaman Semua.
-  /// Dari banner, Koleksi, dan menu tekan lama tidak diisi, jadi tidak ada
-  /// animasi Hero.
+  /// Tag Hero milik poster yang ditap di baris Beranda, halaman Semua, atau
+  /// hasil Cari. Dari banner, Koleksi, dan menu tekan lama tidak diisi, jadi
+  /// tidak ada animasi Hero.
   final String? heroTag;
 
   const DetailPage({super.key, required this.media, this.heroTag});

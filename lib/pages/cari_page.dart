@@ -131,15 +131,8 @@ class _CariPageState extends State<CariPage> {
       itemCount: _hasil.length,
       itemBuilder: (context, index) {
         final media = _hasil[index];
-        // Tanpa Hero. Tekan lama ditangani oleh Poster sendiri.
-        return GestureDetector(
-          behavior: HitTestBehavior.opaque,
-          onTap: () => bukaDetail(context, media),
-          child: ClipRRect(
-            borderRadius: BorderRadius.circular(12),
-            child: Poster(media: media),
-          ),
-        );
+        // Awalan cari- supaya tidak bentrok dengan tag di Beranda.
+        return PosterHero(media: media, tag: 'cari-${media.heroTag}');
       },
     );
   }

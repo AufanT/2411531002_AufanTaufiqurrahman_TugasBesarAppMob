@@ -5,6 +5,7 @@ import 'package:flutter_test/flutter_test.dart';
 import 'package:provider/provider.dart';
 import 'package:tontonin_2011/models/media.dart';
 import 'package:tontonin_2011/pages/cari_page.dart';
+import 'package:tontonin_2011/pages/detail_page.dart';
 import 'package:tontonin_2011/providers/watchlist_provider.dart';
 import 'package:tontonin_2011/services/tmdb_service.dart';
 
@@ -73,12 +74,22 @@ void main() {
     await tester.pump();
     expect(find.text('Hasil Lama'), findsNothing);
 
-    // Jawaban untuk kata kunci terbaru tampil, tanpa Hero.
+    // Jawaban untuk kata kunci terbaru tampil.
     await tester.pump(setengahDetik);
     service.jawaban[2].complete([film('Hasil Baru')]);
     await tester.pump();
     expect(find.text('Hasil Baru'), findsOneWidget);
-    expect(find.byType(Hero), findsNothing);
+
+    // Poster hasil memakai Hero berawalan cari-, dan detail menerima tag itu.
+    expect(tester.widget<Hero>(find.byType(Hero)).tag, 'cari-movie-1');
+    await tester.tap(find.byType(Hero));
+    await tester.pumpAndSettle();
+    expect(
+      tester.widget<DetailPage>(find.byType(DetailPage)).heroTag,
+      'cari-movie-1',
+    );
+    await tester.pageBack();
+    await tester.pumpAndSettle();
 
     // Hanya spasi: kembali ke awal tanpa memanggil API.
     await ketik('   ');
