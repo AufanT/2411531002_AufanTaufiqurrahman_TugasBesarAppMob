@@ -4,7 +4,7 @@ import 'package:provider/provider.dart';
 import '../providers/settings_provider.dart';
 import '../services/auth_service.dart';
 
-/// Pengaturan tampilan, identitas pemilik, dan atribusi TMDB.
+/// Profil: pengaturan tampilan, identitas pemilik, dan atribusi TMDB.
 class SettingsPage extends StatelessWidget {
   final AuthService auth;
 
@@ -15,7 +15,7 @@ class SettingsPage extends StatelessWidget {
     final isDark = context.watch<SettingsProvider>().isDark;
 
     return Scaffold(
-      appBar: AppBar(title: const Text('Pengaturan')),
+      appBar: AppBar(title: const Text('Profil')),
       body: ListView(
         children: [
           const SizedBox(height: 24),
