@@ -12,7 +12,6 @@ import 'package:tontonin_2011/pages/home_page.dart';
 import 'package:tontonin_2011/pages/login_page.dart';
 import 'package:tontonin_2011/providers/watchlist_provider.dart';
 import 'package:tontonin_2011/services/tmdb_service.dart';
-import 'package:tontonin_2011/widgets/poster.dart';
 
 import 'fakes.dart';
 
@@ -23,22 +22,22 @@ class FakeTmdbService extends TmdbService {
   FakeTmdbService() : super(apiKey: 'key-palsu');
 
   @override
-  Future<List<Media>> getMovies() => _jawab();
+  Future<List<Media>> getMovies() => _jawab('movie', 1, 'Film Palsu');
 
   @override
-  Future<List<Media>> getSeries() => _jawab();
+  Future<List<Media>> getSeries() => _jawab('tv', 2, 'Series Palsu');
 
   @override
-  Future<List<Media>> getAnime() => _jawab();
+  Future<List<Media>> getAnime() => _jawab('tv', 3, 'Anime Palsu');
 
-  Future<List<Media>> _jawab() async {
+  Future<List<Media>> _jawab(String type, int id, String title) async {
     panggilan++;
     if (panggilan == 1) throw const TmdbException('Tidak bisa terhubung.');
-    return const [
+    return [
       Media(
-        id: 1,
-        type: 'movie',
-        title: 'Film Palsu',
+        id: id,
+        type: type,
+        title: title,
         posterPath: null, // placeholder, jadi tidak ada gambar dari jaringan
         overview: '',
         voteAverage: 0,
@@ -66,46 +65,83 @@ class FakeAuthBerSesi extends FakeAuthService {
 Finder menu(String label) =>
     find.descendant(of: find.byType(NavigationBar), matching: find.text(label));
 
+Finder hero(String tag) =>
+    find.byWidgetPredicate((widget) => widget is Hero && widget.tag == tag);
+
+// Sama seperti main.dart: provider berada di atas MaterialApp. Poster
+// membacanya untuk lencana bookmark.
+Widget beranda(TmdbService service) => ChangeNotifierProvider(
+  create: (_) => WatchlistProvider(FakeWatchlistDb()),
+  child: MaterialApp(home: HomePage(service: service)),
+);
+
 void main() {
-  testWidgets('beranda:loading, error, lalu coba lagi menampilkan data', (
+  testWidgets('beranda: satu baris gagal, baris lain tetap tampil', (
     tester,
   ) async {
-    // Poster membaca WatchlistProvider untuk lencana bookmark.
-    await tester.pumpWidget(
-      ChangeNotifierProvider(
-        create: (_) => WatchlistProvider(FakeWatchlistDb()),
-        child: MaterialApp(home: HomePage(service: FakeTmdbService())),
-      ),
-    );
-    expect(find.byType(CircularProgressIndicator), findsOneWidget);
+    // Panggilan pertama adalah getMovies, jadi hanya baris Film yang gagal.
+    await tester.pumpWidget(beranda(FakeTmdbService()));
+    expect(find.byType(CircularProgressIndicator), findsNWidgets(3));
 
     await tester.pump();
     expect(find.text('Tidak bisa terhubung.'), findsOneWidget);
+    expect(find.text('Coba lagi'), findsOneWidget);
+    expect(find.text('Series Palsu'), findsOneWidget);
+    expect(find.text('Anime Palsu'), findsOneWidget);
+    expect(hero('banner-movie-1'), findsNothing);
 
     await tester.tap(find.text('Coba lagi'));
     await tester.pump();
     await tester.pump();
-    expect(find.text('Film Palsu'), findsOneWidget);
+    // Sekali di banner, sekali di baris Film.
+    expect(find.text('Film Palsu'), findsNWidgets(2));
     expect(find.text('Coba lagi'), findsNothing);
   });
 
-  testWidgets('tap poster membuka halaman detail', (tester) async {
+  testWidgets('beranda: banner, baris, dan Semua membuka detail', (
+    tester,
+  ) async {
     // panggilan = 1: lewati kegagalan pertama milik service palsu.
+    await tester.pumpWidget(beranda(FakeTmdbService()..panggilan = 1));
+    await tester.pumpAndSettle();
+
+    // Tap poster ber-tag [tag], periksa tag yang diterima detail, lalu kembali.
+    Future<void> bukaDetail(String tag) async {
+      await tester.ensureVisible(hero(tag));
+      await tester.pumpAndSettle();
+      await tester.tap(hero(tag));
+      await tester.pumpAndSettle();
+      expect(tester.widget<DetailPage>(find.byType(DetailPage)).heroTag, tag);
+      await tester.pageBack();
+      await tester.pumpAndSettle();
+    }
+
+    await bukaDetail('banner-movie-1');
+    await bukaDetail('baris-movie-1');
+
+    await tester.ensureVisible(find.text('Semua ›').first);
+    await tester.pumpAndSettle();
+    await tester.tap(find.text('Semua ›').first);
+    await tester.pumpAndSettle();
+    expect(find.byType(GridView), findsOneWidget);
+    await bukaDetail('semua-movie-1');
+  });
+
+  testWidgets('beranda: tarik ke bawah memuat ulang ketiga baris', (
+    tester,
+  ) async {
     final service = FakeTmdbService()..panggilan = 1;
-    // Sama seperti main.dart: provider berada di atas MaterialApp.
-    await tester.pumpWidget(
-      ChangeNotifierProvider(
-        create: (_) => WatchlistProvider(FakeWatchlistDb()),
-        child: MaterialApp(home: HomePage(service: service)),
-      ),
+    await tester.pumpWidget(beranda(service));
+    await tester.pumpAndSettle();
+    expect(service.panggilan, 4);
+
+    await tester.fling(
+      find.byType(SingleChildScrollView),
+      const Offset(0, 400),
+      1000,
     );
     await tester.pumpAndSettle();
-
-    await tester.tap(find.byType(Poster));
-    await tester.pumpAndSettle();
-
-    expect(find.byType(DetailPage), findsOneWidget);
-    expect(find.text('Sinopsis belum tersedia.'), findsOneWidget);
+    expect(service.panggilan, 7);
   });
 
   testWidgets('shell: pindah menu, ganti tema, lalu logout ke login', (
@@ -122,7 +158,7 @@ void main() {
       ),
     );
     await tester.pumpAndSettle();
-    expect(find.text('Film Palsu'), findsOneWidget);
+    expect(find.text('Film Palsu'), findsNWidgets(2));
 
     await tester.tap(menu('Cari'));
     await tester.pumpAndSettle();

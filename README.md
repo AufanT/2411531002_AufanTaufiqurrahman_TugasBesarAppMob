@@ -22,14 +22,15 @@ Proyek Akhir mata kuliah Aplikasi Mobile (DIF61144) dan praktikumnya (DIF61145),
 - Beranda hanya bisa dibuka setelah login.
 
 **Beranda**
-- Tiga tab: Film (populer), Series (non-animasi), dan Anime (animasi berbahasa Jepang). Tiap tab menampilkan halaman pertama hasil TMDB.
-- Grid poster dengan indikator loading, placeholder jika poster tidak ada atau gagal dimuat, dan pull-to-refresh.
+- Banner film unggulan (backdrop), lalu tiga baris horizontal: Film Populer, Series Populer (non-animasi), dan Anime Populer (animasi berbahasa Jepang). Tiap baris menampilkan halaman pertama hasil TMDB.
+- **Semua ›** membuka satu kategori dalam grid penuh.
+- Indikator loading, placeholder jika poster tidak ada atau gagal dimuat, dan pull-to-refresh.
 - Tekan lama poster (di Beranda dan Koleksi) untuk menu Watchlist, Favorit, dan Lihat detail. Poster yang ada di watchlist diberi lencana bookmark.
-- Tampilan khusus saat memuat, data kosong, dan error (dengan tombol **Coba lagi**). Tiap permintaan ke TMDB punya timeout 10 detik.
+- Tampilan khusus saat memuat, data kosong, dan error (dengan tombol **Coba lagi**). Tiap baris berdiri sendiri, jadi satu yang gagal tidak mengganggu yang lain. Tiap permintaan ke TMDB punya timeout 10 detik.
 
 **Detail**
 - Poster, judul, rating, tanggal rilis, dan sinopsis.
-- Animasi Hero pada poster dari beranda ke detail.
+- Animasi Hero pada banner dan poster dari beranda ke detail.
 - Tombol Watchlist dan Favorit untuk menyimpan atau menghapus.
 
 **Koleksi**
@@ -79,7 +80,7 @@ lib/
   services/     HTTP TMDB, Firebase Auth, database SQLite
   providers/    ChangeNotifier (setelan, watchlist, dan favorit)
   pages/        satu file per halaman
-  widgets/      widget yang dipakai ulang (form login, poster)
+  widgets/      widget yang dipakai ulang (form login, poster, grid)
 assets/         logo, ikon, dan font
 test/           unit test dan widget test
 ```

@@ -9,7 +9,11 @@ import '../widgets/poster.dart';
 class DetailPage extends StatelessWidget {
   final Media media;
 
-  const DetailPage({super.key, required this.media});
+  /// Tag Hero milik poster yang ditap di Beranda. Dari Koleksi dan menu tekan
+  /// lama tidak diisi, jadi tidak ada animasi Hero.
+  final String? heroTag;
+
+  const DetailPage({super.key, required this.media, this.heroTag});
 
   @override
   Widget build(BuildContext context) {
@@ -33,7 +37,7 @@ class DetailPage extends StatelessWidget {
                 child: AspectRatio(
                   aspectRatio: 2 / 3,
                   child: Hero(
-                    tag: media.heroTag,
+                    tag: heroTag ?? media.heroTag,
                     child: Poster(media: media, bisaTekanLama: false),
                   ),
                 ),
