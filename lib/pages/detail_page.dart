@@ -124,7 +124,6 @@ class DetailPage extends StatelessWidget {
   // terpotong dan poster tetap bisa disentuh.
   Widget _kepala(BuildContext context) {
     final url = media.backdropUrl;
-    final tahun = media.tahun;
     final textTheme = Theme.of(context).textTheme;
     // surfaceContainerHighest = warna surface di DESIGN.md.
     final blok = ColoredBox(
@@ -178,12 +177,7 @@ class DetailPage extends StatelessWidget {
                         style: textTheme.headlineSmall?.copyWith(fontSize: 20),
                       ),
                       const SizedBox(height: 4),
-                      Text(
-                        tahun == null
-                            ? media.labelTipe
-                            : '${media.labelTipe} · $tahun',
-                        style: textTheme.bodySmall,
-                      ),
+                      Text(media.teksMeta, style: textTheme.bodySmall),
                     ],
                   ),
                 ),

@@ -62,6 +62,9 @@ class Media {
   // Anime juga 'tv': model tidak menyimpan genre.
   String get labelTipe => type == 'movie' ? 'Film' : 'TV';
 
+  // "Film · 2026", atau tipenya saja kalau tahunnya tidak ada.
+  String get teksMeta => tahun == null ? labelTipe : '$labelTipe · $tahun';
+
   static const _bulan = [
     'Jan', 'Feb', 'Mar', 'Apr', 'Mei', 'Jun', //
     'Jul', 'Agu', 'Sep', 'Okt', 'Nov', 'Des',

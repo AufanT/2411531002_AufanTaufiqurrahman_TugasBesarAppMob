@@ -54,6 +54,23 @@ void main() {
     expect(buat('tv', '').labelTipe, 'TV');
   });
 
+  test('teksMeta: tipe dan tahun, atau tipe saja', () {
+    Media buat(String type, String releaseDate) => Media(
+      id: 1,
+      type: type,
+      title: 'Judul',
+      posterPath: null,
+      overview: '',
+      voteAverage: 0,
+      releaseDate: releaseDate,
+    );
+
+    expect(buat('movie', '2024-01-02').teksMeta, 'Film · 2024');
+    expect(buat('tv', '2024-01-02').teksMeta, 'TV · 2024');
+    expect(buat('movie', '').teksMeta, 'Film');
+    expect(buat('tv', '').teksMeta, 'TV');
+  });
+
   test('fromJson membaca bentuk film', () {
     final media = Media.fromJson({
       'id': 1,
