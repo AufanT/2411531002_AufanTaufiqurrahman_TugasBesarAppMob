@@ -6,16 +6,28 @@ import 'package:tontonin_2011/services/watchlist_db.dart';
 /// Database palsu di memori, tanpa sqflite.
 class FakeWatchlistDb extends WatchlistDb {
   // Kunci meniru primary key gabungan type dan id.
-  final Map<String, Media> data = {};
+  final Map<String, Media> data = {}; // tabel watchlist
+  final Map<String, Media> favorit = {};
+
+  Map<String, Media> _tabel(String table) =>
+      table == WatchlistDb.tableFavorit ? favorit : data;
 
   @override
-  Future<void> add(Media media) async => data[media.heroTag] = media;
+  Future<void> add(
+    Media media, {
+    String table = WatchlistDb.tableWatchlist,
+  }) async => _tabel(table)[media.heroTag] = media;
 
   @override
-  Future<List<Media>> getAll() async => data.values.toList();
+  Future<List<Media>> getAll({
+    String table = WatchlistDb.tableWatchlist,
+  }) async => _tabel(table).values.toList();
 
   @override
-  Future<void> remove(Media media) async => data.remove(media.heroTag);
+  Future<void> remove(
+    Media media, {
+    String table = WatchlistDb.tableWatchlist,
+  }) async => _tabel(table).remove(media.heroTag);
 }
 
 /// AuthService palsu. implements: constructor asli tidak dijalankan, jadi

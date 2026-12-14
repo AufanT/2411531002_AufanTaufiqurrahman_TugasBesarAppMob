@@ -3,9 +3,11 @@ import 'package:sqflite/sqflite.dart';
 
 import '../models/media.dart';
 
-/// Penyimpanan watchlist di SQLite, jadi tetap ada setelah aplikasi ditutup.
+/// Penyimpanan watchlist dan favorit di SQLite, jadi tetap ada setelah
+/// aplikasi ditutup.
 class WatchlistDb {
-  static const _table = 'watchlist';
+  static const tableWatchlist = 'watchlist';
+  static const tableFavorit = 'favorit';
 
   Future<Database>? _db;
 
@@ -15,45 +17,55 @@ class WatchlistDb {
   Future<Database> _open() async {
     return openDatabase(
       join(await getDatabasesPath(), 'watchlist.db'),
-      version: 1,
-      // Hanya dijalankan sekali, saat file database belum ada.
-      // Primary key gabungan: id film dan id TV bisa sama.
-      onCreate: (db, version) => db.execute('''
-        CREATE TABLE $_table (
-          type TEXT NOT NULL,
-          id INTEGER NOT NULL,
-          title TEXT NOT NULL,
-          poster_path TEXT,
-          overview TEXT NOT NULL,
-          vote_average REAL NOT NULL,
-          release_date TEXT NOT NULL,
-          PRIMARY KEY (type, id)
-        )
-      '''),
+      version: 2,
+      // Instal baru (file database belum ada): buat kedua tabel.
+      onCreate: (db, version) async {
+        await _createTable(db, tableWatchlist);
+        await _createTable(db, tableFavorit);
+      },
+      // Database lama: hanya menambah tabel, isi watchlist tidak disentuh.
+      onUpgrade: (db, oldVersion, newVersion) async {
+        if (oldVersion < 2) await _createTable(db, tableFavorit);
+      },
     );
   }
 
-  Future<void> add(Media media) async {
+  // Primary key gabungan: id film dan id TV bisa sama.
+  // IF NOT EXISTS: setelah kembali ke aplikasi versi 1, onUpgrade jalan lagi.
+  Future<void> _createTable(Database db, String table) => db.execute('''
+    CREATE TABLE IF NOT EXISTS $table (
+      type TEXT NOT NULL,
+      id INTEGER NOT NULL,
+      title TEXT NOT NULL,
+      poster_path TEXT,
+      overview TEXT NOT NULL,
+      vote_average REAL NOT NULL,
+      release_date TEXT NOT NULL,
+      PRIMARY KEY (type, id)
+    )
+  ''');
+
+  Future<void> add(Media media, {String table = tableWatchlist}) async {
     final db = await _database;
     await db.insert(
-      _table,
+      table,
       media.toMap(),
       conflictAlgorithm: ConflictAlgorithm.replace,
     );
   }
 
-  Future<List<Media>> getAll() async {
+  Future<List<Media>> getAll({String table = tableWatchlist}) async {
     final db = await _database;
-    final rows = await db.query(_table);
+    final rows = await db.query(table);
     return rows
         .map((row) => Media.fromJson(row, row['type'] as String))
         .toList();
   }
 
-  Future<void> remove(Media media) async {
+  Future<void> remove(Media media, {String table = tableWatchlist}) async {
     final db = await _database;
     await db.delete(
-      _table,
+      table,
       where: 'type = ? AND id = ?',
       whereArgs: [media.type, media.id],
     );
