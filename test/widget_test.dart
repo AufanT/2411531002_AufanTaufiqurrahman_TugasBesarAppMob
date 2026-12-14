@@ -40,8 +40,8 @@ class FakeTmdbService extends TmdbService {
         title: title,
         posterPath: null, // placeholder, jadi tidak ada gambar dari jaringan
         overview: '',
-        voteAverage: 0,
-        releaseDate: '',
+        voteAverage: 7.5,
+        releaseDate: '2024-05-01',
       ),
     ];
   }
@@ -128,6 +128,48 @@ void main() {
     await tester.pumpAndSettle();
     expect(find.byType(GridView), findsOneWidget);
     await bukaDetail(hero('semua-movie-1'), 'semua-movie-1');
+  });
+
+  testWidgets('beranda: tombol banner dan rating', (tester) async {
+    await tester.pumpWidget(beranda(FakeTmdbService()..panggilan = 1));
+    await tester.pumpAndSettle();
+
+    expect(find.text('Film unggulan'), findsOneWidget);
+    expect(find.text('2024 · ★ 7.5'), findsOneWidget);
+    expect(find.text('★ 7.5'), findsNWidgets(3)); // satu per baris
+
+    Future<void> tekan(String label) async {
+      await tester.ensureVisible(find.text(label));
+      await tester.pumpAndSettle();
+      await tester.tap(find.text(label));
+      await tester.pumpAndSettle();
+    }
+
+    await tekan('+ Watchlist');
+    expect(find.text('Tersimpan'), findsOneWidget);
+    // Tombol tidak ikut membuka detail.
+    expect(find.byType(DetailPage), findsNothing);
+
+    await tekan('Tersimpan');
+    expect(find.text('+ Watchlist'), findsOneWidget);
+
+    await tekan('Lihat detail');
+    expect(tester.widget<DetailPage>(find.byType(DetailPage)).heroTag, isNull);
+  });
+
+  testWidgets('beranda: tidak overflow di HP sempit dengan huruf besar', (
+    tester,
+  ) async {
+    tester.view.physicalSize = const Size(320, 640);
+    tester.view.devicePixelRatio = 1;
+    tester.platformDispatcher.textScaleFactorTestValue = 2;
+    addTearDown(tester.view.reset);
+    addTearDown(tester.platformDispatcher.clearTextScaleFactorTestValue);
+
+    // Overflow membuat test gagal dengan sendirinya.
+    await tester.pumpWidget(beranda(FakeTmdbService()..panggilan = 1));
+    await tester.pumpAndSettle();
+    expect(find.text('Lihat detail'), findsOneWidget);
   });
 
   testWidgets('beranda: tarik ke bawah memuat ulang ketiga baris', (

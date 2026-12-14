@@ -1,8 +1,10 @@
 import 'dart:async';
 
 import 'package:flutter/material.dart';
+import 'package:provider/provider.dart';
 
 import '../models/media.dart';
+import '../providers/watchlist_provider.dart';
 import '../services/tmdb_service.dart';
 import '../widgets/poster.dart';
 import 'semua_page.dart';
@@ -70,7 +72,7 @@ class _HomePageState extends State<HomePage> {
         // memuat datanya walau belum terlihat di layar.
         child: SingleChildScrollView(
           physics: const AlwaysScrollableScrollPhysics(),
-          padding: const EdgeInsets.only(top: 8, bottom: 20),
+          padding: const EdgeInsets.only(top: 8, bottom: 32),
           child: Column(
             children: [
               // Loading dan error film sudah ditampilkan oleh baris Film.
@@ -116,7 +118,8 @@ class _HomePageState extends State<HomePage> {
   }
 }
 
-/// Film unggulan. Memakai backdrop, kalau tidak ada memakai poster.
+/// Film unggulan: gambar di atas, panel berisi judul dan tombol di bawahnya.
+/// Memakai backdrop, kalau tidak ada memakai poster.
 class _Banner extends StatelessWidget {
   final Media media;
 
@@ -124,12 +127,14 @@ class _Banner extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+    final theme = Theme.of(context);
     final url = media.backdropUrl ?? media.posterUrl;
+    final tahun = media.tahun;
+    // watch: label tombol berubah saat watchlist berubah.
+    final saved = context.watch<WatchlistProvider>().isSaved(media);
     // surfaceContainerHighest = warna surface di DESIGN.md (colorScheme.surface
     // dipakai sebagai latar halaman).
-    final blok = ColoredBox(
-      color: Theme.of(context).colorScheme.surfaceContainerHighest,
-    );
+    final blok = ColoredBox(color: theme.colorScheme.surfaceContainerHighest);
 
     return Padding(
       padding: const EdgeInsets.symmetric(horizontal: 20),
@@ -139,43 +144,74 @@ class _Banner extends StatelessWidget {
         onTap: () => bukaDetail(context, media),
         child: ClipRRect(
           borderRadius: BorderRadius.circular(12),
-          child: AspectRatio(
-            aspectRatio: 16 / 9,
-            child: Stack(
-              fit: StackFit.expand,
+          // Material (bukan ColoredBox): efek tekan tombol tetap terlihat.
+          child: Material(
+            color: theme.colorScheme.surfaceContainerHighest,
+            child: Column(
+              crossAxisAlignment: CrossAxisAlignment.stretch,
               children: [
-                url == null
-                    ? blok
-                    : Image.network(
-                        url,
-                        fit: BoxFit.cover,
-                        semanticLabel: media.title,
-                        loadingBuilder: (context, child, progress) =>
-                            progress == null
-                            ? child
-                            : const Center(child: CircularProgressIndicator()),
-                        errorBuilder: (context, error, stackTrace) => blok,
+                AspectRatio(
+                  aspectRatio: 16 / 9,
+                  child: url == null
+                      ? blok
+                      : Image.network(
+                          url,
+                          fit: BoxFit.cover,
+                          semanticLabel: media.title,
+                          loadingBuilder: (context, child, progress) =>
+                              progress == null
+                              ? child
+                              : const Center(
+                                  child: CircularProgressIndicator(),
+                                ),
+                          errorBuilder: (context, error, stackTrace) => blok,
+                        ),
+                ),
+                Padding(
+                  padding: const EdgeInsets.all(12),
+                  child: Column(
+                    crossAxisAlignment: CrossAxisAlignment.stretch,
+                    children: [
+                      Text(
+                        'Film unggulan',
+                        style: theme.textTheme.bodySmall?.copyWith(
+                          color: theme.colorScheme.primary,
+                        ),
                       ),
-                // Judul di bawah, dengan latar gelap supaya terbaca.
-                Align(
-                  alignment: Alignment.bottomCenter,
-                  child: Container(
-                    width: double.infinity,
-                    padding: const EdgeInsets.fromLTRB(12, 24, 12, 12),
-                    decoration: const BoxDecoration(
-                      gradient: LinearGradient(
-                        begin: Alignment.topCenter,
-                        end: Alignment.bottomCenter,
-                        colors: [Colors.transparent, Colors.black87],
+                      Text(
+                        media.title,
+                        maxLines: 2,
+                        overflow: TextOverflow.ellipsis,
+                        style: theme.textTheme.titleMedium,
                       ),
-                    ),
-                    child: Text(
-                      media.title,
-                      maxLines: 2,
-                      overflow: TextOverflow.ellipsis,
-                      style: Theme.of(context).textTheme.titleMedium
-                          ?.copyWith(color: Colors.white),
-                    ),
+                      Text(
+                        tahun == null
+                            ? media.teksRating
+                            : '$tahun · ${media.teksRating}',
+                        style: theme.textTheme.bodySmall,
+                      ),
+                      const SizedBox(height: 12),
+                      Row(
+                        children: [
+                          Expanded(
+                            child: FilledButton(
+                              onPressed: () => bukaDetail(context, media),
+                              child: const Text('Lihat detail'),
+                            ),
+                          ),
+                          const SizedBox(width: 12),
+                          Expanded(
+                            child: OutlinedButton(
+                              // read: cukup memanggil aksi.
+                              onPressed: () => context
+                                  .read<WatchlistProvider>()
+                                  .toggle(media),
+                              child: Text(saved ? 'Tersimpan' : '+ Watchlist'),
+                            ),
+                          ),
+                        ],
+                      ),
+                    ],
                   ),
                 ),
               ],
@@ -256,7 +292,7 @@ class _Baris extends StatelessWidget {
             if (items.isEmpty) return _kotak(const Text('Belum ada data.'));
 
             return SizedBox(
-              height: 168,
+              height: 192, // poster 168 + jarak 4 + rating 20
               child: ListView.builder(
                 scrollDirection: Axis.horizontal,
                 // 20 di tepi: 20 - 12 di sini, ditambah 12 milik poster terakhir.
@@ -268,9 +304,29 @@ class _Baris extends StatelessWidget {
                     padding: const EdgeInsets.only(right: 12),
                     child: SizedBox(
                       width: 112,
-                      child: PosterHero(
-                        media: media,
-                        tag: 'baris-${media.heroTag}',
+                      child: Column(
+                        children: [
+                          SizedBox(
+                            width: 112,
+                            height: 168,
+                            child: PosterHero(
+                              media: media,
+                              tag: 'baris-${media.heroTag}',
+                            ),
+                          ),
+                          const SizedBox(height: 4),
+                          // Di luar Hero, jadi yang terbang hanya poster.
+                          // scaleDown: tetap muat kalau huruf HP diperbesar.
+                          Expanded(
+                            child: FittedBox(
+                              fit: BoxFit.scaleDown,
+                              child: Text(
+                                media.teksRating,
+                                style: Theme.of(context).textTheme.bodySmall,
+                              ),
+                            ),
+                          ),
+                        ],
                       ),
                     ),
                   );
@@ -283,10 +339,10 @@ class _Baris extends StatelessWidget {
     );
   }
 
-  // Tempat untuk loading, error, dan kosong. Minimal setinggi poster, boleh
+  // Tempat untuk loading, error, dan kosong. Minimal setinggi baris poster, boleh
   // lebih tinggi kalau ukuran huruf di HP diperbesar.
   Widget _kotak(Widget isi) => ConstrainedBox(
-    constraints: const BoxConstraints(minHeight: 168),
+    constraints: const BoxConstraints(minHeight: 192),
     child: Padding(
       padding: const EdgeInsets.symmetric(horizontal: 20),
       child: Center(child: isi),
