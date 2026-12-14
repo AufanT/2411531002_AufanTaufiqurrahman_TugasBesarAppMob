@@ -62,8 +62,12 @@ class FakeAuthBerSesi extends FakeAuthService {
   Future<void> logout() async => sesi.add(null);
 }
 
+// Label menu bawah. Judul AppBar bisa memakai teks yang sama.
+Finder menu(String label) =>
+    find.descendant(of: find.byType(NavigationBar), matching: find.text(label));
+
 void main() {
-  testWidgets('beranda: loading, error, lalu coba lagi menampilkan data', (
+  testWidgets('beranda:loading, error, lalu coba lagi menampilkan data', (
     tester,
   ) async {
     await tester.pumpWidget(
@@ -116,15 +120,15 @@ void main() {
     await tester.pumpAndSettle();
     expect(find.text('Film Palsu'), findsOneWidget);
 
-    await tester.tap(find.text('Cari').last);
+    await tester.tap(menu('Cari'));
     await tester.pumpAndSettle();
     expect(find.text('Segera hadir'), findsOneWidget);
 
-    await tester.tap(find.text('Koleksi'));
+    await tester.tap(menu('Koleksi'));
     await tester.pumpAndSettle();
-    expect(find.text('Belum ada tontonan tersimpan.'), findsOneWidget);
+    expect(find.text('Belum ada tontonan di watchlist.'), findsOneWidget);
 
-    await tester.tap(find.text('Profil'));
+    await tester.tap(menu('Profil'));
     await tester.pumpAndSettle();
     // Ganti tema tidak boleh mengembalikan menu ke Beranda.
     await tester.tap(find.text('Mode gelap'));

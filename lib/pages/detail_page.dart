@@ -14,8 +14,10 @@ class DetailPage extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final textTheme = Theme.of(context).textTheme;
-    // watch: halaman dibangun ulang saat isi watchlist berubah.
-    final saved = context.watch<WatchlistProvider>().isSaved(media);
+    // watch: halaman dibangun ulang saat watchlist atau favorit berubah.
+    final koleksi = context.watch<WatchlistProvider>();
+    final saved = koleksi.isSaved(media);
+    final favorite = koleksi.isFavorite(media);
 
     return Scaffold(
       appBar: AppBar(),
@@ -59,13 +61,29 @@ class DetailPage extends StatelessWidget {
                   : 'Rilis: ${media.releaseDate}',
             ),
             const SizedBox(height: 16),
-            FilledButton.icon(
-              // read: cukup memanggil aksi, tidak perlu mendengarkan perubahan.
-              onPressed: () => context.read<WatchlistProvider>().toggle(media),
-              icon: Icon(saved ? Icons.bookmark_remove : Icons.bookmark_add),
-              label: Text(
-                saved ? 'Hapus dari watchlist' : 'Simpan ke watchlist',
-              ),
+            Row(
+              children: [
+                Expanded(
+                  child: FilledButton.icon(
+                    // read: cukup memanggil aksi, tidak perlu mendengarkan.
+                    onPressed: () =>
+                        context.read<WatchlistProvider>().toggle(media),
+                    icon: Icon(saved ? Icons.bookmark : Icons.bookmark_border),
+                    label: Text(saved ? 'Tersimpan' : 'Watchlist'),
+                  ),
+                ),
+                const SizedBox(width: 12),
+                Expanded(
+                  child: OutlinedButton.icon(
+                    onPressed: () =>
+                        context.read<WatchlistProvider>().toggleFavorite(media),
+                    icon: Icon(
+                      favorite ? Icons.favorite : Icons.favorite_border,
+                    ),
+                    label: Text(favorite ? 'Disukai' : 'Favorit'),
+                  ),
+                ),
+              ],
             ),
             const SizedBox(height: 16),
             Text(

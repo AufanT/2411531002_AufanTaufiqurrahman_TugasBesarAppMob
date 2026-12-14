@@ -3,8 +3,8 @@ import 'package:flutter/material.dart';
 import '../services/auth_service.dart';
 import '../services/tmdb_service.dart';
 import 'home_page.dart';
+import 'koleksi_page.dart';
 import 'settings_page.dart';
-import 'watchlist_page.dart';
 
 /// Kerangka setelah login: 4 menu di bawah. Detail di-push di atas halaman ini,
 /// jadi tampil tanpa menu bawah.
@@ -39,7 +39,7 @@ class _MainShellState extends State<MainShell> {
             appBar: AppBar(title: const Text('Cari')),
             body: const Center(child: Text('Segera hadir')),
           ),
-          const WatchlistPage(),
+          const KoleksiPage(),
           SettingsPage(auth: widget.auth),
         ],
       ),
