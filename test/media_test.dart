@@ -2,7 +2,7 @@ import 'package:flutter_test/flutter_test.dart';
 import 'package:tontonin_2011/models/media.dart';
 
 void main() {
-  test('toMap lalu fromJson sama, kecuali backdropPath tidak disimpan', () {
+  test('toMap lalu fromJson sama, termasuk backdropPath', () {
     const media = Media(
       id: 7,
       type: 'tv',
@@ -15,8 +15,7 @@ void main() {
     );
     final hasil = Media.fromJson(media.toMap(), 'tv');
     expect(hasil.toMap(), media.toMap());
-    expect(media.toMap().containsKey('backdrop_path'), isFalse);
-    expect(hasil.backdropPath, isNull);
+    expect(hasil.backdropPath, '/b.jpg');
   });
 
   test('tahun dan teksRating, termasuk saat datanya kosong', () {

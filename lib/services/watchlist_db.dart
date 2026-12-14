@@ -17,17 +17,31 @@ class WatchlistDb {
   Future<Database> _open() async {
     return openDatabase(
       join(await getDatabasesPath(), 'watchlist.db'),
-      version: 2,
+      version: 3,
       // Instal baru (file database belum ada): buat kedua tabel.
       onCreate: (db, version) async {
         await _createTable(db, tableWatchlist);
         await _createTable(db, tableFavorit);
       },
-      // Database lama: hanya menambah tabel, isi watchlist tidak disentuh.
+      // Database lama: menambah tabel dan kolom, isinya tidak dihapus.
       onUpgrade: (db, oldVersion, newVersion) async {
         if (oldVersion < 2) await _createTable(db, tableFavorit);
+        if (oldVersion < 3) {
+          await _addBackdrop(db, tableWatchlist);
+          await _addBackdrop(db, tableFavorit);
+        }
       },
     );
+  }
+
+  // Kolom bisa sudah ada: tabel favorit baru saja dibuat di atas, atau aplikasi
+  // versi lama pernah dipasang lagi (nomor versi turun, kolomnya tetap).
+  Future<void> _addBackdrop(Database db, String table) async {
+    try {
+      await db.execute('ALTER TABLE $table ADD COLUMN backdrop_path TEXT');
+    } on DatabaseException catch (e) {
+      if (!e.isDuplicateColumnError('backdrop_path')) rethrow;
+    }
   }
 
   // Primary key gabungan: id film dan id TV bisa sama.
@@ -41,6 +55,7 @@ class WatchlistDb {
       overview TEXT NOT NULL,
       vote_average REAL NOT NULL,
       release_date TEXT NOT NULL,
+      backdrop_path TEXT,
       PRIMARY KEY (type, id)
     )
   ''');

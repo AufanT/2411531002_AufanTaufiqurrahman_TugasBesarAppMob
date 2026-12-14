@@ -47,12 +47,13 @@ class Media {
   }
 
   // Kunci sama dengan JSON TMDB, jadi baris database dibaca lagi dengan fromJson.
-  // backdrop_path tidak disimpan, jadi Media dari database backdropPath-nya null.
+  // Item yang disimpan sebelum database versi 3 backdropPath-nya null.
   Map<String, Object?> toMap() => {
     'type': type,
     'id': id,
     'title': title,
     'poster_path': posterPath,
+    'backdrop_path': backdropPath,
     'overview': overview,
     'vote_average': voteAverage,
     'release_date': releaseDate,
