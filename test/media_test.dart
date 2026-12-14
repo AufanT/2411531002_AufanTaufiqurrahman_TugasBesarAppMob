@@ -2,18 +2,21 @@ import 'package:flutter_test/flutter_test.dart';
 import 'package:tontonin_2011/models/media.dart';
 
 void main() {
-  test('toMap lalu fromJson menghasilkan data yang sama', () {
+  test('toMap lalu fromJson sama, kecuali backdropPath tidak disimpan', () {
     const media = Media(
       id: 7,
       type: 'tv',
       title: 'Judul',
       posterPath: '/p.jpg',
+      backdropPath: '/b.jpg',
       overview: 'Sinopsis',
       voteAverage: 8.5,
       releaseDate: '2020-01-01',
     );
     final hasil = Media.fromJson(media.toMap(), 'tv');
     expect(hasil.toMap(), media.toMap());
+    expect(media.toMap().containsKey('backdrop_path'), isFalse);
+    expect(hasil.backdropPath, isNull);
   });
 
   test('fromJson membaca bentuk film', () {
@@ -22,6 +25,7 @@ void main() {
       'title': 'Film A',
       'release_date': '2024-01-02',
       'poster_path': '/a.jpg',
+      'backdrop_path': '/latar.jpg',
       'overview': 'Sinopsis',
       'vote_average': 7.5,
     }, 'movie');
@@ -33,6 +37,7 @@ void main() {
     expect(media.overview, 'Sinopsis');
     expect(media.voteAverage, 7.5);
     expect(media.posterUrl, 'https://image.tmdb.org/t/p/w500/a.jpg');
+    expect(media.backdropUrl, 'https://image.tmdb.org/t/p/w780/latar.jpg');
   });
 
   test('fromJson membaca bentuk TV, poster null, rating int', () {
@@ -41,6 +46,7 @@ void main() {
       'name': 'Series B',
       'first_air_date': '2023-05-06',
       'poster_path': null,
+      'backdrop_path': null,
       'vote_average': 8,
     }, 'tv');
 
@@ -50,5 +56,6 @@ void main() {
     expect(media.overview, '');
     expect(media.voteAverage, 8.0);
     expect(media.posterUrl, isNull);
+    expect(media.backdropUrl, isNull);
   });
 }

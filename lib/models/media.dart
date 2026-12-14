@@ -4,6 +4,7 @@ class Media {
   final String type; // 'movie' atau 'tv'
   final String title;
   final String? posterPath;
+  final String? backdropPath;
   final String overview;
   final double voteAverage;
   final String releaseDate; // bisa kosong kalau TMDB tidak tahu tanggalnya
@@ -13,6 +14,7 @@ class Media {
     required this.type,
     required this.title,
     required this.posterPath,
+    this.backdropPath,
     required this.overview,
     required this.voteAverage,
     required this.releaseDate,
@@ -25,6 +27,7 @@ class Media {
       type: type,
       title: (json['title'] ?? json['name'] ?? '') as String,
       posterPath: json['poster_path'] as String?,
+      backdropPath: json['backdrop_path'] as String?,
       overview: (json['overview'] ?? '') as String,
       // TMDB kadang mengirim int (misalnya 0), jadi dibaca sebagai num.
       voteAverage: (json['vote_average'] as num?)?.toDouble() ?? 0,
@@ -34,6 +37,7 @@ class Media {
   }
 
   // Kunci sama dengan JSON TMDB, jadi baris database dibaca lagi dengan fromJson.
+  // backdrop_path tidak disimpan, jadi Media dari database backdropPath-nya null.
   Map<String, Object?> toMap() => {
     'type': type,
     'id': id,
@@ -49,4 +53,8 @@ class Media {
 
   String? get posterUrl =>
       posterPath == null ? null : 'https://image.tmdb.org/t/p/w500$posterPath';
+
+  String? get backdropUrl => backdropPath == null
+      ? null
+      : 'https://image.tmdb.org/t/p/w780$backdropPath';
 }
