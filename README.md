@@ -29,14 +29,15 @@ Proyek Akhir mata kuliah Aplikasi Mobile (DIF61144) dan praktikumnya (DIF61145),
 **Detail**
 - Poster, judul, rating, tanggal rilis, dan sinopsis.
 - Animasi Hero pada poster dari beranda ke detail.
-- Tombol simpan atau hapus dari watchlist.
+- Tombol Watchlist dan Favorit untuk menyimpan atau menghapus.
 
-**Watchlist**
+**Koleksi**
+- Dua tab, Watchlist dan Favorit, masing-masing dengan jumlah item.
 - Disimpan di SQLite, jadi tetap ada setelah aplikasi ditutup.
-- Geser item ke kiri untuk menghapus.
+- Tap item untuk membuka detail, geser ke kiri untuk menghapus.
 - Berlaku per perangkat, tidak dipisah per akun.
 
-**Pengaturan**
+**Profil**
 - Mode gelap/terang dengan animasi ikon, disimpan di `shared_preferences` (bawaan: gelap).
 - Identitas pemilik, atribusi TMDB, dan tombol keluar.
 
@@ -75,7 +76,7 @@ lib/
   main.dart     titik masuk: Firebase, Provider, tema, gerbang login
   models/       kelas data Media dan fromJson
   services/     HTTP TMDB, Firebase Auth, database SQLite
-  providers/    ChangeNotifier (setelan dan watchlist)
+  providers/    ChangeNotifier (setelan, watchlist, dan favorit)
   pages/        satu file per halaman
   widgets/      widget yang dipakai ulang (form login, poster)
 assets/         logo, ikon, dan font
@@ -89,7 +90,7 @@ test/           unit test dan widget test
 | `http` | Memanggil TMDB API |
 | `provider` | State management dengan `ChangeNotifier` |
 | `firebase_core`, `firebase_auth` | Autentikasi email/password |
-| `sqflite`, `path` | Database watchlist |
+| `sqflite`, `path` | Database watchlist dan favorit |
 | `shared_preferences` | Menyimpan setelan mode gelap |
 | `flutter_lints` (dev) | Aturan analisis kode |
 | `flutter_launcher_icons` (dev) | Membuat ikon aplikasi |
