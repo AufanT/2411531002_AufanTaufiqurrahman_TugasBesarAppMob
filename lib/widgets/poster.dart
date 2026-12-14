@@ -148,11 +148,14 @@ class Poster extends StatelessWidget {
               // Poster kecil (daftar Koleksi): judul tidak muat, ikon saja.
               if (constraints.maxHeight >= 120) ...[
                 const SizedBox(height: 8),
-                Text(
-                  media.title,
-                  textAlign: TextAlign.center,
-                  maxLines: 3,
-                  overflow: TextOverflow.ellipsis,
+                // Flexible: kalau huruf HP besar, judul dipotong, tidak overflow.
+                Flexible(
+                  child: Text(
+                    media.title,
+                    textAlign: TextAlign.center,
+                    maxLines: 3,
+                    overflow: TextOverflow.ellipsis,
+                  ),
                 ),
               ],
             ],
