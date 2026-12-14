@@ -1,17 +1,105 @@
-# tontonin_2011
+# Tontonin 2011
 
-A new Flutter project.
+Katalog dan watchlist film, series, dan anime untuk Android, dibuat dengan Flutter. Data tontonan diambil dari TMDB, login memakai Firebase Authentication, dan watchlist disimpan di perangkat.
 
-## Getting Started
+Proyek Akhir mata kuliah Aplikasi Mobile (DIF61144) dan praktikumnya (DIF61145), Informatika Universitas Andalas.
 
-This project is a starting point for a Flutter application.
+## Identitas
 
-A few resources to get you started if this is your first Flutter project:
+| | |
+|---|---|
+| Pemilik | Aufan Taufiqurrahman |
+| NIM | 2411532011 |
+| Nama aplikasi | Tontonin 2011 |
+| Nama proyek | `tontonin_2011` |
+| applicationId | `dev.appmob.zicstor.tontonin_2011` |
 
-- [Learn Flutter](https://docs.flutter.dev/get-started/learn-flutter)
-- [Write your first Flutter app](https://docs.flutter.dev/get-started/codelab)
-- [Flutter learning resources](https://docs.flutter.dev/reference/learning-resources)
+## Fitur
 
-For help getting started with Flutter development, view the
-[online documentation](https://docs.flutter.dev/), which offers tutorials,
-samples, guidance on mobile development, and a full API reference.
+**Akun**
+- Daftar, masuk, dan keluar dengan email dan password (Firebase Auth).
+- Validasi form (format email, password minimal 6 karakter) dan pesan error dalam bahasa Indonesia.
+- Beranda hanya bisa dibuka setelah login.
+
+**Beranda**
+- Tiga tab: Film (populer), Series (non-animasi), dan Anime (animasi berbahasa Jepang). Tiap tab menampilkan halaman pertama hasil TMDB.
+- Grid poster dengan indikator loading, placeholder jika poster tidak ada atau gagal dimuat, dan pull-to-refresh.
+- Tampilan khusus saat memuat, data kosong, dan error (dengan tombol **Coba lagi**). Tiap permintaan ke TMDB punya timeout 10 detik.
+
+**Detail**
+- Poster, judul, rating, tanggal rilis, dan sinopsis.
+- Animasi Hero pada poster dari beranda ke detail.
+- Tombol simpan atau hapus dari watchlist.
+
+**Watchlist**
+- Disimpan di SQLite, jadi tetap ada setelah aplikasi ditutup.
+- Geser item ke kiri untuk menghapus.
+- Berlaku per perangkat, tidak dipisah per akun.
+
+**Pengaturan**
+- Mode gelap/terang dengan animasi ikon, disimpan di `shared_preferences` (bawaan: gelap).
+- Identitas pemilik, atribusi TMDB, dan tombol keluar.
+
+## Cara menjalankan
+
+Yang dibutuhkan: Flutter stable (Dart 3.13.2 atau lebih baru), emulator atau HP Android, dan koneksi internet. Konfigurasi Firebase di repositori ini hanya untuk Android.
+
+### 1. Ambil API key TMDB
+
+1. Buat akun di [themoviedb.org](https://www.themoviedb.org/) dan verifikasi email.
+2. Buka **Settings → API**, lalu ajukan API key tipe *Developer*.
+3. Salin nilai **API Key** (v3). Jangan memakai *API Read Access Token*, karena aplikasi ini tidak mendukungnya.
+
+Jangan menulis key di kode dan jangan meng-commit-nya.
+
+### 2. Jalankan
+
+```sh
+flutter pub get
+flutter run --dart-define=TMDB_API_KEY=<key>
+```
+
+Ganti `<key>` dengan API key milik sendiri. Jika muncul pesan "API key TMDB tidak valid atau belum diisi.", periksa nilai `--dart-define`.
+
+### Test dan analisis
+
+```sh
+flutter test
+flutter analyze
+```
+
+## Struktur folder
+
+```
+lib/
+  main.dart     titik masuk: Firebase, Provider, tema, gerbang login
+  models/       kelas data Media dan fromJson
+  services/     HTTP TMDB, Firebase Auth, database SQLite
+  providers/    ChangeNotifier (setelan dan watchlist)
+  pages/        satu file per halaman
+  widgets/      widget yang dipakai ulang (form login, poster)
+assets/         logo, ikon, dan font
+test/           unit test dan widget test
+```
+
+## Paket yang dipakai
+
+| Paket | Kegunaan |
+|---|---|
+| `http` | Memanggil TMDB API |
+| `provider` | State management dengan `ChangeNotifier` |
+| `firebase_core`, `firebase_auth` | Autentikasi email/password |
+| `sqflite`, `path` | Database watchlist |
+| `shared_preferences` | Menyimpan setelan mode gelap |
+| `flutter_lints` (dev) | Aturan analisis kode |
+| `flutter_launcher_icons` (dev) | Membuat ikon aplikasi |
+
+Font: [Poppins](https://fonts.google.com/specimen/Poppins), lisensi SIL Open Font License (`assets/fonts/OFL.txt`).
+
+## Atribusi TMDB
+
+<img src="assets/images/tmdb-logo.png" alt="Logo TMDB" width="160">
+
+Data dan poster berasal dari [TMDB](https://www.themoviedb.org/).
+
+> This product uses the TMDB API but is not endorsed or certified by TMDB.
