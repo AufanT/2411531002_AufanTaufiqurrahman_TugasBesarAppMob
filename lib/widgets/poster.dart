@@ -163,8 +163,9 @@ class Poster extends StatelessWidget {
   }
 }
 
-/// Membuka detail. Tag yang sama dipakai Hero di poster asal dan di DetailPage.
-void bukaDetail(BuildContext context, Media media, String heroTag) {
+/// Membuka detail. [heroTag] diisi kalau asalnya poster: tag yang sama dipakai
+/// Hero di poster asal dan di DetailPage.
+void bukaDetail(BuildContext context, Media media, [String? heroTag]) {
   Navigator.push(
     context,
     MaterialPageRoute<void>(

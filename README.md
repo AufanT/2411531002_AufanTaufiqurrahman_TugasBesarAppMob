@@ -29,8 +29,8 @@ Proyek Akhir mata kuliah Aplikasi Mobile (DIF61144) dan praktikumnya (DIF61145),
 - Tampilan khusus saat memuat, data kosong, dan error (dengan tombol **Coba lagi**). Tiap baris berdiri sendiri, jadi satu yang gagal tidak mengganggu yang lain. Tiap permintaan ke TMDB punya timeout 10 detik.
 
 **Detail**
-- Poster, judul, rating, tanggal rilis, dan sinopsis.
-- Animasi Hero pada banner dan poster dari beranda ke detail.
+- Backdrop dengan poster menumpuk, judul, tahun, kotak info (rating, rilis, tipe), dan sinopsis.
+- Animasi Hero pada poster dari beranda ke detail.
 - Tombol Watchlist dan Favorit untuk menyimpan atau menghapus.
 
 **Koleksi**

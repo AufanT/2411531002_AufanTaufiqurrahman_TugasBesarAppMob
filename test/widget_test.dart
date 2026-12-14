@@ -88,7 +88,8 @@ void main() {
     expect(find.text('Coba lagi'), findsOneWidget);
     expect(find.text('Series Palsu'), findsOneWidget);
     expect(find.text('Anime Palsu'), findsOneWidget);
-    expect(hero('banner-movie-1'), findsNothing);
+    // Banner ikut disembunyikan selama film gagal dimuat.
+    expect(find.text('Film Palsu'), findsNothing);
 
     await tester.tap(find.text('Coba lagi'));
     await tester.pump();
@@ -105,26 +106,28 @@ void main() {
     await tester.pumpWidget(beranda(FakeTmdbService()..panggilan = 1));
     await tester.pumpAndSettle();
 
-    // Tap poster ber-tag [tag], periksa tag yang diterima detail, lalu kembali.
-    Future<void> bukaDetail(String tag) async {
-      await tester.ensureVisible(hero(tag));
+    // Tap [sasaran], periksa tag yang diterima detail, lalu kembali.
+    Future<void> bukaDetail(Finder sasaran, String? tag) async {
+      await tester.ensureVisible(sasaran);
       await tester.pumpAndSettle();
-      await tester.tap(hero(tag));
+      await tester.tap(sasaran);
       await tester.pumpAndSettle();
       expect(tester.widget<DetailPage>(find.byType(DetailPage)).heroTag, tag);
       await tester.pageBack();
       await tester.pumpAndSettle();
     }
 
-    await bukaDetail('banner-movie-1');
-    await bukaDetail('baris-movie-1');
+    // Banner (judul pertama) tidak memakai Hero.
+    expect(hero('banner-movie-1'), findsNothing);
+    await bukaDetail(find.text('Film Palsu').first, null);
+    await bukaDetail(hero('baris-movie-1'), 'baris-movie-1');
 
     await tester.ensureVisible(find.text('Semua ›').first);
     await tester.pumpAndSettle();
     await tester.tap(find.text('Semua ›').first);
     await tester.pumpAndSettle();
     expect(find.byType(GridView), findsOneWidget);
-    await bukaDetail('semua-movie-1');
+    await bukaDetail(hero('semua-movie-1'), 'semua-movie-1');
   });
 
   testWidgets('beranda: tarik ke bawah memuat ulang ketiga baris', (

@@ -124,8 +124,6 @@ class _Banner extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    // Awalan supaya tidak bentrok dengan film yang sama di baris Film.
-    final tag = 'banner-${media.heroTag}';
     final url = media.backdropUrl ?? media.posterUrl;
     // surfaceContainerHighest = warna surface di DESIGN.md (colorScheme.surface
     // dipakai sebagai latar halaman).
@@ -137,7 +135,8 @@ class _Banner extends StatelessWidget {
       padding: const EdgeInsets.symmetric(horizontal: 20),
       child: GestureDetector(
         behavior: HitTestBehavior.opaque,
-        onTap: () => bukaDetail(context, media, tag),
+        // Tanpa Hero: bentuk banner berbeda dengan poster di detail.
+        onTap: () => bukaDetail(context, media),
         child: ClipRRect(
           borderRadius: BorderRadius.circular(12),
           child: AspectRatio(
@@ -145,23 +144,18 @@ class _Banner extends StatelessWidget {
             child: Stack(
               fit: StackFit.expand,
               children: [
-                Hero(
-                  tag: tag,
-                  child: url == null
-                      ? blok
-                      : Image.network(
-                          url,
-                          fit: BoxFit.cover,
-                          semanticLabel: media.title,
-                          loadingBuilder: (context, child, progress) =>
-                              progress == null
-                              ? child
-                              : const Center(
-                                  child: CircularProgressIndicator(),
-                                ),
-                          errorBuilder: (context, error, stackTrace) => blok,
-                        ),
-                ),
+                url == null
+                    ? blok
+                    : Image.network(
+                        url,
+                        fit: BoxFit.cover,
+                        semanticLabel: media.title,
+                        loadingBuilder: (context, child, progress) =>
+                            progress == null
+                            ? child
+                            : const Center(child: CircularProgressIndicator()),
+                        errorBuilder: (context, error, stackTrace) => blok,
+                      ),
                 // Judul di bawah, dengan latar gelap supaya terbaca.
                 Align(
                   alignment: Alignment.bottomCenter,
