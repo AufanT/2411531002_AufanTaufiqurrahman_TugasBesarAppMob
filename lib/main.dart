@@ -12,6 +12,7 @@ import 'providers/watchlist_provider.dart';
 import 'services/auth_service.dart';
 import 'services/tmdb_service.dart';
 import 'services/watchlist_db.dart';
+import 'theme.dart';
 
 Future<void> main() async {
   // Wajib dipanggil sebelum plugin native (Firebase) dipakai.
@@ -34,13 +35,55 @@ class MyApp extends StatelessWidget {
   MyApp({super.key, required this.prefs, required this.auth})
     : userStream = auth.authStateChanges();
 
-  ThemeData _tema(Brightness brightness) => ThemeData(
-    fontFamily: 'Poppins',
-    colorScheme: ColorScheme.fromSeed(
-      seedColor: Colors.indigo,
+  ThemeData _tema(Brightness brightness) {
+    final gelap = brightness == Brightness.dark;
+    var warna = ColorScheme.fromSeed(
+      seedColor: warnaAksen,
       brightness: brightness,
-    ),
-  );
+    );
+    // Mode gelap menimpa warna hasil seed dengan warna DESIGN.md.
+    if (gelap) {
+      warna = warna.copyWith(
+        primary: warnaAksen,
+        // surface dipakai sebagai latar Scaffold dan AppBar.
+        surface: warnaLatar,
+        // surfaceContainer* dipakai dialog, bottom sheet, dan kotak poster.
+        surfaceContainerLowest: warnaSurface,
+        surfaceContainerLow: warnaSurface,
+        surfaceContainer: warnaSurface,
+        surfaceContainerHigh: warnaSurface,
+        surfaceContainerHighest: warnaSurface,
+        onSurface: warnaTeks,
+        onSurfaceVariant: warnaTeksRedup,
+        outlineVariant: warnaGaris,
+        // Bukan `error`: warna ini terlalu gelap untuk teks pesan error.
+        errorContainer: warnaHapus,
+        onErrorContainer: Colors.white,
+      );
+    }
+
+    return ThemeData(
+      fontFamily: 'Poppins',
+      colorScheme: warna,
+      // Tanpa warna teks, supaya mengikuti mode gelap atau terang.
+      textTheme: const TextTheme(
+        // Judul halaman: AppBar dan judul film di detail.
+        titleLarge: TextStyle(fontSize: 26, fontWeight: FontWeight.w700),
+        headlineSmall: TextStyle(fontSize: 26, fontWeight: FontWeight.w700),
+        // Judul bagian.
+        titleMedium: TextStyle(fontSize: 17, fontWeight: FontWeight.w600),
+        // Isi dan keterangan.
+        bodyMedium: TextStyle(fontSize: 14),
+        bodySmall: TextStyle(fontSize: 12),
+      ),
+      navigationBarTheme: gelap
+          ? const NavigationBarThemeData(
+              backgroundColor: warnaNavbar,
+              indicatorColor: warnaIndikator,
+            )
+          : null,
+    );
+  }
 
   @override
   Widget build(BuildContext context) {
