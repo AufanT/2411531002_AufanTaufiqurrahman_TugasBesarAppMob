@@ -18,14 +18,14 @@ Proyek Akhir mata kuliah Aplikasi Mobile (DIF61144) dan praktikumnya (DIF61145),
 
 **Akun**
 - Daftar, masuk, dan keluar dengan email dan password (Firebase Auth).
-- Validasi form (format email, password minimal 6 karakter) dan pesan error dalam bahasa Indonesia.
+- Validasi form (email harus memuat `@`, password minimal 6 karakter) dan pesan error dalam bahasa Indonesia.
 - Beranda hanya bisa dibuka setelah login.
 
 **Beranda**
 - Carousel 5 film unggulan (backdrop, judul, tahun, rating, tombol Lihat detail dan Watchlist) yang berganti tiap 5 detik dan bisa digeser, lalu tiga baris horizontal: Film Populer, Series Populer (non-animasi), dan Anime Populer (animasi berbahasa Jepang). Tiap baris menampilkan halaman pertama hasil TMDB.
 - **Semua ›** membuka satu kategori dalam grid penuh.
 - Indikator loading, placeholder jika poster tidak ada atau gagal dimuat, dan pull-to-refresh.
-- Tekan lama poster (di Beranda, Cari, dan Koleksi) untuk menu Watchlist, Favorit, dan Lihat detail. Poster yang ada di watchlist diberi lencana bookmark (kecuali di Koleksi).
+- Tekan lama poster (di Beranda, halaman Semua, Cari, dan Koleksi) untuk menu Watchlist, Favorit, dan Lihat detail. Poster yang ada di watchlist diberi lencana bookmark (kecuali di Koleksi).
 - Tampilan khusus saat memuat, data kosong, dan error (dengan tombol **Coba lagi**). Tiap baris berdiri sendiri, jadi satu yang gagal tidak mengganggu yang lain. Tiap permintaan ke TMDB punya timeout 10 detik.
 
 **Cari**
@@ -80,11 +80,34 @@ flutter test
 flutter analyze
 ```
 
+Test memakai data palsu, jadi tidak butuh API key, jaringan, atau Firebase asli.
+
+### Build APK release
+
+APK release ditandatangani dengan keystore sendiri. Buat `android/key.properties` (tidak di-commit) berisi:
+
+```properties
+storeFile=<path ke file keystore .jks>
+storePassword=<password keystore>
+keyAlias=<alias key>
+keyPassword=<password key>
+```
+
+`storeFile` yang berupa path relatif dihitung dari folder `android/app/`. Tanpa file ini, build release gagal. Lalu jalankan:
+
+```sh
+flutter build apk --release --dart-define=TMDB_API_KEY=<key>
+```
+
+Hasilnya ada di `build/app/outputs/flutter-apk/app-release.apk`.
+
 ## Struktur folder
 
 ```
 lib/
   main.dart     titik masuk: Firebase, Provider, tema, gerbang login
+  theme.dart    warna mode gelap
+  firebase_options.dart   konfigurasi Firebase
   models/       kelas data Media dan fromJson
   services/     HTTP TMDB, Firebase Auth, database SQLite
   providers/    ChangeNotifier (setelan, watchlist, dan favorit)

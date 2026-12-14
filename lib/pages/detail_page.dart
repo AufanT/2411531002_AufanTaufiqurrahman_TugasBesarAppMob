@@ -125,7 +125,7 @@ class DetailPage extends StatelessWidget {
   Widget _kepala(BuildContext context) {
     final url = media.backdropUrl;
     final textTheme = Theme.of(context).textTheme;
-    // surfaceContainerHighest = warna surface di DESIGN.md.
+    // surfaceContainerHighest = warnaSurface di mode gelap (main.dart).
     final blok = ColoredBox(
       color: Theme.of(context).colorScheme.surfaceContainerHighest,
     );

@@ -1,6 +1,6 @@
 import 'package:flutter/material.dart';
 
-// Warna mode gelap dari DESIGN.md.
+// Warna mode gelap: latar biru sangat gelap dengan aksen ungu kebiruan.
 const warnaLatar = Color(0xFF0E1117);
 const warnaSurface = Color(0xFF171B26);
 const warnaNavbar = Color(0xFF151925);

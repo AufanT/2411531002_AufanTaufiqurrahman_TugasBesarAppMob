@@ -212,7 +212,7 @@ class _BannerState extends State<_Banner> {
     final tahun = media.tahun;
     // watch: label tombol berubah saat watchlist berubah.
     final saved = context.watch<WatchlistProvider>().isSaved(media);
-    // surfaceContainerHighest = warna surface di DESIGN.md (colorScheme.surface
+    // surfaceContainerHighest = warnaSurface di mode gelap (colorScheme.surface
     // dipakai sebagai latar halaman).
     final blok = ColoredBox(color: theme.colorScheme.surfaceContainerHighest);
 

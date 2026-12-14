@@ -8,7 +8,7 @@ class SettingsProvider extends ChangeNotifier {
 
   SettingsProvider(this.prefs);
 
-  // Belum pernah disimpan berarti gelap (default di DESIGN.md).
+  // Belum pernah disimpan berarti gelap (tema bawaan aplikasi).
   bool get isDark => prefs.getBool(_kunciModeGelap) ?? true;
 
   Future<void> setDark(bool value) async {

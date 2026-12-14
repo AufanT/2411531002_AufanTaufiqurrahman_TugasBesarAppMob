@@ -243,7 +243,7 @@ class PosterHero extends StatelessWidget {
       behavior: HitTestBehavior.opaque,
       onTap: () => bukaDetail(context, media, tag),
       child: ClipRRect(
-        borderRadius: BorderRadius.circular(12), // radius poster di DESIGN.md
+        borderRadius: BorderRadius.circular(12), // radius 12, sama dengan tombol
         child: Hero(
           tag: tag,
           child: Poster(media: media),

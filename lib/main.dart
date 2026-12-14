@@ -52,7 +52,7 @@ class MyApp extends StatelessWidget {
       seedColor: warnaAksen,
       brightness: brightness,
     );
-    // Mode gelap menimpa warna hasil seed dengan warna DESIGN.md.
+    // Mode gelap menimpa warna hasil seed dengan warna dari theme.dart.
     if (gelap) {
       warna = warna.copyWith(
         primary: warnaAksen,
@@ -76,7 +76,7 @@ class MyApp extends StatelessWidget {
       );
     }
 
-    // Radius tombol 12 (DESIGN.md), bukan pill bawaan Material 3.
+    // Radius tombol 12, sama dengan poster, bukan pill bawaan Material 3.
     const bentukTombol = RoundedRectangleBorder(
       borderRadius: BorderRadius.all(Radius.circular(12)),
     );
