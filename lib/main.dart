@@ -73,12 +73,17 @@ class MyApp extends StatelessWidget {
       );
     }
 
+    // Radius tombol 12 (DESIGN.md), bukan pill bawaan Material 3.
+    const bentukTombol = RoundedRectangleBorder(
+      borderRadius: BorderRadius.all(Radius.circular(12)),
+    );
+
     return ThemeData(
       fontFamily: 'Poppins',
       colorScheme: warna,
       // Tanpa warna teks, supaya mengikuti mode gelap atau terang.
       textTheme: const TextTheme(
-        // Judul halaman: AppBar dan judul film di detail.
+        // Judul halaman. Judul film di detail memperkecilnya jadi 20.
         titleLarge: TextStyle(fontSize: 26, fontWeight: FontWeight.w700),
         headlineSmall: TextStyle(fontSize: 26, fontWeight: FontWeight.w700),
         // Judul bagian.
@@ -86,6 +91,12 @@ class MyApp extends StatelessWidget {
         // Isi dan keterangan.
         bodyMedium: TextStyle(fontSize: 14),
         bodySmall: TextStyle(fontSize: 12),
+      ),
+      filledButtonTheme: FilledButtonThemeData(
+        style: FilledButton.styleFrom(shape: bentukTombol),
+      ),
+      outlinedButtonTheme: OutlinedButtonThemeData(
+        style: OutlinedButton.styleFrom(shape: bentukTombol),
       ),
       navigationBarTheme: gelap
           ? const NavigationBarThemeData(
